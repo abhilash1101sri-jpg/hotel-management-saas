@@ -1,0 +1,245 @@
+<section class="container-fluid company-page">
+  <p class="text-uppercase text-secondary fw-semibold small">Company workspace</p>
+  <h1 class="h2">Room inventory</h1>
+
+  @if (properties().length) {
+    <div class="mb-3">
+      <label class="form-label" for="property-select">Property</label>
+      <select
+        id="property-select"
+        class="form-select"
+        [value]="selectedPropertyId()"
+        (change)="selectProperty($event)"
+      >
+        @for (property of properties(); track property.id) {
+          <option [value]="property.id">{{ property.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="row g-3">
+      <section class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="h4">Room types</h2>
+            <form class="row g-2" [formGroup]="roomTypeForm" (ngSubmit)="saveRoomType()">
+              <div class="col-sm-6">
+                <label class="form-label" for="type-code">Code</label>
+                <input
+                  id="type-code"
+                  class="form-control"
+                  formControlName="code"
+                  maxlength="100"
+                  required
+                />
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="type-name">Name</label>
+                <input
+                  id="type-name"
+                  class="form-control"
+                  formControlName="name"
+                  maxlength="250"
+                  required
+                />
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="base-occupancy">Base capacity</label>
+                <input
+                  id="base-occupancy"
+                  class="form-control"
+                  type="number"
+                  min="1"
+                  max="100"
+                  formControlName="baseOccupancy"
+                  required
+                />
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="max-occupancy">Maximum capacity</label>
+                <input
+                  id="max-occupancy"
+                  class="form-control"
+                  type="number"
+                  min="1"
+                  max="100"
+                  formControlName="maxOccupancy"
+                  required
+                />
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="type-description">Description</label>
+                <textarea
+                  id="type-description"
+                  class="form-control"
+                  formControlName="description"
+                ></textarea>
+              </div>
+              @if (editingRoomTypeId()) {
+                <div class="col-sm-6">
+                  <label class="form-label" for="type-status">Status</label>
+                  <select id="type-status" class="form-select" formControlName="status">
+                    <option value="active">Active</option>
+                    <option value="disabled">Disabled</option>
+                  </select>
+                </div>
+              }
+              <div class="col-12 d-flex gap-2">
+                <button class="btn btn-primary" type="submit" [disabled]="saving()">
+                  {{ editingRoomTypeId() ? 'Save room type' : 'Add room type' }}
+                </button>
+                @if (editingRoomTypeId()) {
+                  <button class="btn btn-outline-secondary" type="button" (click)="resetRoomType()">
+                    Cancel
+                  </button>
+                }
+              </div>
+            </form>
+
+            @if (roomTypes().length) {
+              <ul class="list-group list-group-flush mt-3">
+                @for (roomType of roomTypes(); track roomType.id) {
+                  <li
+                    class="list-group-item d-flex justify-content-between align-items-center gap-2 px-0"
+                  >
+                    <span>
+                      <strong>{{ roomType.name }}</strong>
+                      <span class="text-secondary">
+                        · {{ roomType.baseOccupancy }}–{{ roomType.maxOccupancy }} guests ·
+                        {{ roomType.status }}</span
+                      >
+                    </span>
+                    <button
+                      class="btn btn-sm btn-outline-primary"
+                      type="button"
+                      (click)="editRoomType(roomType)"
+                    >
+                      Edit
+                    </button>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="text-secondary mt-3 mb-0">No room types for this property.</p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="h4">Rooms</h2>
+            <form class="row g-2" [formGroup]="roomForm" (ngSubmit)="saveRoom()">
+              <div class="col-sm-6">
+                <label class="form-label" for="room-number">Room number</label>
+                <input
+                  id="room-number"
+                  class="form-control"
+                  formControlName="roomNumber"
+                  maxlength="50"
+                  required
+                />
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="room-type">Room type</label>
+                <select id="room-type" class="form-select" formControlName="roomTypeId" required>
+                  <option value="">Select a room type</option>
+                  @for (roomType of roomTypes(); track roomType.id) {
+                    <option [value]="roomType.id">{{ roomType.name }}</option>
+                  }
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="floor">Floor</label>
+                <input
+                  id="floor"
+                  class="form-control"
+                  formControlName="floorLabel"
+                  maxlength="100"
+                />
+              </div>
+              @if (editingRoomId()) {
+                <div class="col-sm-6">
+                  <label class="form-label" for="room-status">Operational status</label>
+                  <select id="room-status" class="form-select" formControlName="operationalStatus">
+                    <option value="active">Active</option>
+                    <option value="out_of_service">Out of service</option>
+                    <option value="maintenance">Maintenance</option>
+                    <option value="retired">Retired</option>
+                  </select>
+                </div>
+              }
+              <div class="col-12 d-flex gap-2">
+                <button
+                  class="btn btn-primary"
+                  type="submit"
+                  [disabled]="saving() || roomTypes().length === 0"
+                >
+                  {{ editingRoomId() ? 'Save room' : 'Add room' }}
+                </button>
+                @if (editingRoomId()) {
+                  <button class="btn btn-outline-secondary" type="button" (click)="resetRoom()">
+                    Cancel
+                  </button>
+                }
+              </div>
+            </form>
+            @if (rooms().length) {
+              <div class="table-responsive mt-3">
+                <table class="table table-sm table-striped align-middle">
+                  <caption>
+                    Rooms at
+                    {{
+                      selectedPropertyName()
+                    }}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Room</th>
+                      <th scope="col">Type</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (room of rooms(); track room.id) {
+                      <tr>
+                        <td>{{ room.roomNumber }}</td>
+                        <td>{{ typeName(room.roomTypeId) }}</td>
+                        <td>{{ room.operationalStatus }}</td>
+                        <td>
+                          <button
+                            class="btn btn-sm btn-outline-primary"
+                            type="button"
+                            (click)="editRoom(room)"
+                          >
+                            Edit
+                          </button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <p class="text-secondary mt-3 mb-0">No rooms for this property.</p>
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+  } @else if (!loading()) {
+    <p class="text-secondary">Create a property before setting up inventory.</p>
+  }
+
+  @if (loading()) {
+    <p aria-live="polite">Loading inventory…</p>
+  }
+  @if (errorMessage()) {
+    <p class="alert alert-danger mt-3" role="alert">{{ errorMessage() }}</p>
+  }
+  @if (successMessage()) {
+    <p class="alert alert-success mt-3" role="status">{{ successMessage() }}</p>
+  }
+</section>

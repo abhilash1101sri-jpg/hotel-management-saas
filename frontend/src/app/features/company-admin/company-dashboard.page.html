@@ -1,0 +1,217 @@
+<section class="company-dashboard container-fluid px-0">
+  @if (loading()) {
+    <p class="alert alert-info" role="status">Loading company overview…</p>
+  } @else if (errorMessage()) {
+    <p class="alert alert-danger" role="alert">{{ errorMessage() }}</p>
+  } @else if (company(); as selectedCompany) {
+    <header class="page-heading">
+      <div>
+        <p class="eyebrow">Portfolio overview</p>
+        <h1>Company overview</h1>
+        <p class="page-subtitle">
+          {{ selectedCompany.companyName }} <span aria-hidden="true">·</span> Live property and room
+          performance
+        </p>
+      </div>
+      <div class="heading-actions">
+        <a class="btn btn-outline-secondary" routerLink="/workspaces">Switch company</a>
+        <a class="btn btn-primary" routerLink="/company/properties">Manage properties</a>
+      </div>
+    </header>
+
+    <section class="summary-grid row g-3" aria-label="Company performance">
+      <div class="col-12 col-sm-6 col-xl">
+        <article class="summary-card">
+          <span class="summary-label">Properties</span>
+          <strong>{{ properties().length }}</strong>
+          <span class="summary-detail">In your portfolio</span>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl">
+        <article class="summary-card">
+          <span class="summary-label">Total rooms</span>
+          <strong>{{ totalRooms() ?? '—' }}</strong>
+          <span class="summary-detail">Across all properties</span>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl">
+        <article class="summary-card">
+          <span class="summary-label">Available today</span>
+          <strong>{{ totalAvailableRooms() ?? '—' }}</strong>
+          <span class="summary-detail">Ready to book</span>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl">
+        <article class="summary-card">
+          <span class="summary-label">Occupied today</span>
+          <strong>{{ totalOccupiedRooms() ?? '—' }}</strong>
+          <span class="summary-detail">Current room inventory</span>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl">
+        <article class="summary-card summary-card-accent">
+          <span class="summary-label">Portfolio occupancy</span>
+          <strong>{{ portfolioOccupancy() ?? '—' }}</strong>
+          <span class="summary-detail">Occupied rooms / total rooms</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="property-section" aria-labelledby="properties-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Your portfolio</p>
+          <h2 id="properties-heading">Property performance</h2>
+        </div>
+        <a class="section-link" routerLink="/company/inventory">
+          View all inventory <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      @if (properties().length === 0) {
+        <div class="empty-state">
+          <h3>No properties yet</h3>
+          <p>Add your first hotel property to start organizing its room inventory.</p>
+          <a class="btn btn-primary" routerLink="/company/properties">Add a property</a>
+        </div>
+      } @else {
+        <div class="property-list">
+          @for (overview of properties(); track overview.property.id) {
+            <article class="property-card">
+              <header class="property-heading">
+                <div class="property-title">
+                  <span
+                    class="property-status"
+                    [class.status-inactive]="overview.property.status !== 'active'"
+                  >
+                    {{ overview.property.status }}
+                  </span>
+                  <h3>{{ overview.property.name }}</h3>
+                  <p>
+                    {{ overview.property.city || 'Location not set' }}
+                    @if (overview.property.region) {
+                      <span>, {{ overview.property.region }}</span>
+                    }
+                  </p>
+                </div>
+                @if (overview.inventoryError) {
+                  <span class="property-count count-unavailable">Inventory unavailable</span>
+                } @else {
+                  <span class="property-count">{{ roomCountForProperty(overview) }} rooms</span>
+                }
+              </header>
+
+              @if (overview.inventoryError) {
+                <p class="alert alert-warning inventory-warning" role="alert">
+                  Room inventory could not be loaded: {{ overview.inventoryError }}
+                </p>
+              } @else {
+                <div class="property-summary" aria-label="Property room summary">
+                  @if (propertyMetrics(overview); as summary) {
+                    <div class="property-metric">
+                      <span>Available</span>
+                      <strong>{{ summary.availableRooms }}</strong>
+                    </div>
+                    <div class="property-metric">
+                      <span>Occupied</span>
+                      <strong>{{ summary.occupiedRooms }}</strong>
+                    </div>
+                    <div class="property-metric">
+                      <span>Occupancy</span>
+                      <strong>{{ propertyOccupancy(overview) ?? '—' }}</strong>
+                    </div>
+                    <div class="property-metric property-metric-operations">
+                      <span>Needs attention</span>
+                      <strong>{{ summary.dirtyRooms }} dirty</strong>
+                      <small>
+                        {{ summary.cleaningRooms }} cleaning · {{ summary.outOfServiceRooms }} out
+                        of service
+                      </small>
+                    </div>
+                  }
+                </div>
+
+                @if (overview.roomTypes.length === 0) {
+                  <p class="empty-room-types">No room types have been set up for this property.</p>
+                } @else {
+                  <div class="table-responsive room-table-wrap">
+                    <table class="table table-sm table-hover align-middle room-table">
+                      <caption class="visually-hidden">
+                        Room type performance for
+                        {{
+                          overview.property.name
+                        }}
+                      </caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Room type</th>
+                          <th scope="col">Rooms</th>
+                          <th scope="col">Available</th>
+                          <th scope="col">Occupied</th>
+                          <th scope="col">Operations</th>
+                          <th scope="col">Revenue · 30 days</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (roomType of overview.roomTypes; track roomType.id) {
+                          <tr>
+                            <th scope="row">
+                              <span class="room-type-name">{{ roomType.name }}</span>
+                              <span class="room-type-occupancy text-secondary small">
+                                Sleeps {{ roomType.baseOccupancy }}
+                                @if (roomType.maxOccupancy !== roomType.baseOccupancy) {
+                                  – {{ roomType.maxOccupancy }}
+                                }
+                              </span>
+                            </th>
+                            @if (roomMetricsForType(overview, roomType.id); as metrics) {
+                              <td>{{ metrics.totalRooms }}</td>
+                              <td>{{ metrics.availableRooms }}</td>
+                              <td>
+                                {{ metrics.occupiedRooms }}
+                                <span class="cell-detail d-block text-secondary small">
+                                  {{ metrics.occupancyPercent }}%
+                                </span>
+                              </td>
+                              <td>
+                                <span class="cell-detail d-block text-secondary small">
+                                  {{ metrics.dirtyRooms }} dirty ·
+                                  {{ metrics.cleaningRooms }} cleaning
+                                </span>
+                                <span class="cell-detail d-block text-secondary small">
+                                  {{ metrics.outOfServiceRooms }} out of service ·
+                                  {{ metrics.maintenanceRooms }} maintenance
+                                </span>
+                              </td>
+                              <td class="fw-semibold text-success text-nowrap">
+                                {{ revenueForType(overview, roomType.id) }}
+                              </td>
+                            } @else {
+                              <td colspan="5" class="text-secondary small">
+                                Room metrics unavailable
+                              </td>
+                            }
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+
+                @if (overview.revenueError) {
+                  <p class="revenue-notice" role="status">
+                    Room-type revenue is unavailable: {{ overview.revenueError }}
+                  </p>
+                }
+              }
+
+              <a class="property-link" routerLink="/company/inventory">
+                Open room inventory <span aria-hidden="true">→</span>
+              </a>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+</section>

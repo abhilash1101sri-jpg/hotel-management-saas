@@ -1,0 +1,145 @@
+<section class="website-templates-page container-fluid py-2 py-lg-4">
+  <header class="page-header mb-4">
+    <p class="eyebrow mb-2">Platform workspace</p>
+    <h1 class="page-title mb-2">Website templates</h1>
+    <p class="intro mb-0">
+      Manage versioned layouts and supported sections. Templates contain configuration only.
+    </p>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="alert alert-danger" role="alert">{{ errorMessage() }}</p>
+  }
+  @if (successMessage()) {
+    <p class="alert alert-success" role="status">{{ successMessage() }}</p>
+  }
+
+  <div class="row g-3">
+    <div class="col-12 col-xl-7">
+      <div class="card template-list-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+            <h2 class="h5 mb-0">Template catalog</h2>
+            <span class="small text-body-secondary">{{ total() }} versions</span>
+          </div>
+          @if (loading()) {
+            <p role="status">Loading website templates…</p>
+          } @else if (templates().length === 0) {
+            <p class="text-body-secondary mb-0">No website templates have been configured.</p>
+          } @else {
+            <div class="table-responsive">
+              <table class="table align-middle">
+                <caption class="caption-top">
+                  Versioned website templates
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Template</th>
+                    <th scope="col">Layout</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (template of templates(); track template.id) {
+                    <tr>
+                      <td>
+                        <span class="template-name">{{ template.name }}</span>
+                        <span class="d-block text-body-secondary small">
+                          {{ template.code }} · v{{ template.version }}
+                        </span>
+                      </td>
+                      <td>{{ layoutName(template.templateSchema.layout) }}</td>
+                      <td>
+                        <span
+                          class="badge"
+                          [class.text-bg-success]="template.isActive"
+                          [class.text-bg-secondary]="!template.isActive"
+                        >
+                          {{ template.isActive ? 'Active' : 'Inactive' }}
+                        </span>
+                      </td>
+                      <td class="text-end">
+                        <button
+                          class="btn btn-sm"
+                          [class.btn-outline-danger]="template.isActive"
+                          [class.btn-outline-success]="!template.isActive"
+                          type="button"
+                          [disabled]="saving()"
+                          (click)="toggleTemplate(template)"
+                        >
+                          {{ template.isActive ? 'Deactivate' : 'Activate' }}
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+      <div class="card create-card">
+        <div class="card-body">
+          <h2 class="h5 mb-1">Create a template version</h2>
+          <p class="form-intro">Only supported layout and section identifiers are accepted.</p>
+          <form [formGroup]="templateForm" (ngSubmit)="createVersion()">
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label class="form-label" for="template-code">Template code</label>
+                <input class="form-control" id="template-code" formControlName="code" required />
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label" for="template-name">Template name</label>
+                <input class="form-control" id="template-name" formControlName="name" required />
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="template-layout">Layout</label>
+                <select class="form-select" id="template-layout" formControlName="layout">
+                  <option value="classic">Heritage</option>
+                  <option value="modern">Professional</option>
+                  <option value="boutique">Signature</option>
+                </select>
+                <p class="form-text mb-0">
+                  Heritage keeps the established look; Professional is clean and contemporary;
+                  Signature is an elevated boutique style.
+                </p>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="template-sections">Supported sections</label>
+                <textarea
+                  class="form-control sections-field"
+                  id="template-sections"
+                  formControlName="sections"
+                  required
+                ></textarea>
+                <p class="form-text mb-0">
+                  Comma-separated: hero, rooms, amenities, gallery, location, contact, booking
+                </p>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="template-reason">Administrative access reason</label>
+                <textarea
+                  class="form-control reason-field"
+                  id="template-reason"
+                  formControlName="reason"
+                  minlength="8"
+                  maxlength="500"
+                  required
+                ></textarea>
+              </div>
+              <div class="col-12">
+                <button class="btn btn-primary w-100" type="submit" [disabled]="saving()">
+                  {{ saving() ? 'Saving…' : 'Create template version' }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

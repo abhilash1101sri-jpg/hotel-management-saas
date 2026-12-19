@@ -1,0 +1,933 @@
+:root {
+  color-scheme: light;
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-light: #eff6ff;
+  --color-secondary: #475569;
+  --color-accent: #0ea5e9;
+  --color-navy: #1e293b;
+  --color-app-bg: #f1f5f9;
+  --color-card-bg: #fff;
+  --color-hover-bg: #f1f5f9;
+  --color-disabled-bg: #e2e8f0;
+  --color-text: #0f172a;
+  --color-text-secondary: #334155;
+  --color-muted: #64748b;
+  --color-placeholder: #94a3b8;
+  --color-border: #e2e8f0;
+  --color-input-border: #cbd5e1;
+  --color-success: #16a34a;
+  --color-success-bg: #dcfce7;
+  --color-warning: #f59e0b;
+  --color-warning-bg: #fef3c7;
+  --color-danger: #dc2626;
+  --color-danger-bg: #fee2e2;
+  --color-info: #0284c7;
+  --color-info-bg: #e0f2fe;
+  --bs-primary: #2563eb;
+  --bs-primary-rgb: 37, 99, 235;
+  --bs-secondary: #475569;
+  --bs-secondary-rgb: 71, 85, 105;
+  --bs-success: #16a34a;
+  --bs-success-rgb: 22, 163, 74;
+  --bs-warning: #f59e0b;
+  --bs-warning-rgb: 245, 158, 11;
+  --bs-danger: #dc2626;
+  --bs-danger-rgb: 220, 38, 38;
+  --bs-info: #0284c7;
+  --bs-info-rgb: 2, 132, 199;
+  --bs-body-bg: #f1f5f9;
+  --bs-body-color: #0f172a;
+  --bs-border-color: #e2e8f0;
+  --bs-link-color: #2563eb;
+  --bs-link-hover-color: #1d4ed8;
+  --font-sans:
+    'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+}
+
+app-root .toast,
+app-root .toast-header {
+  border-color: var(--color-border);
+  background: #fff;
+  color: var(--color-text-secondary);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 20rem;
+  min-height: 100%;
+  font-family: var(--font-sans);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--color-text);
+  background: var(--color-app-bg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+app-root {
+  display: block;
+  min-height: 100vh;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+button,
+input,
+select,
+textarea,
+a {
+  font: inherit;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+app-root h1,
+app-root .page-title,
+app-root .page-heading h1 {
+  color: var(--color-text) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+app-root h2,
+app-root .section-title,
+app-root .section-heading h2 {
+  color: var(--color-text) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+app-root h3,
+app-root h4,
+app-root h5,
+app-root h6 {
+  color: var(--color-text) !important;
+  font-family: var(--font-sans) !important;
+}
+
+app-root p,
+app-root .page-description,
+app-root .page-intro,
+app-root .intro,
+app-root .dashboard-subtitle,
+app-root .stat-detail,
+app-root .summary-detail,
+app-root .property-heading p,
+app-root .task-description,
+app-root .task-location,
+app-root .form-text,
+app-root .helper-text {
+  color: var(--color-text-secondary) !important;
+}
+
+app-root .eyebrow,
+app-root .stat-label,
+app-root .summary-label,
+app-root .muted,
+app-root .text-muted,
+app-root small {
+  color: var(--color-muted) !important;
+}
+
+app-admin-navigation {
+  z-index: 2;
+  flex: 0 0 250px !important;
+}
+
+app-admin-navigation .navigation {
+  min-height: 100vh;
+  border: 0 !important;
+  background: var(--color-navy) !important;
+  color: #fff !important;
+}
+
+app-admin-navigation .brand-mark {
+  background: var(--color-primary) !important;
+  color: #fff !important;
+}
+
+app-admin-navigation .brand-name,
+app-admin-navigation .workspace-title {
+  color: #fff !important;
+}
+
+app-admin-navigation .brand-caption,
+app-admin-navigation .workspace-label {
+  color: #cbd5e1 !important;
+}
+
+app-admin-navigation .navigation-heading,
+app-admin-navigation .navigation-footer {
+  border-color: #334155 !important;
+}
+
+app-admin-navigation .navigation-link,
+app-admin-navigation .logout-button {
+  color: #cbd5e1 !important;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+app-admin-navigation .navigation-link:hover,
+app-admin-navigation .logout-button:hover:not(:disabled) {
+  background: #334155 !important;
+  color: #fff !important;
+}
+
+app-admin-navigation .navigation-link.active {
+  background: var(--color-primary) !important;
+  color: #fff !important;
+}
+
+app-admin-navigation .navigation-indicator {
+  border-color: #94a3b8 !important;
+  background: transparent !important;
+}
+
+app-admin-navigation .navigation-link.active .navigation-indicator {
+  border-color: #fff !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+app-admin-navigation .logout-error {
+  border-color: #fecaca !important;
+  background: #7f1d1d !important;
+  color: #fff !important;
+}
+
+app-root .company-workspace,
+app-root .workspace {
+  min-width: 0;
+  background: var(--color-app-bg) !important;
+}
+
+app-root .workspace-bar {
+  min-height: 64px !important;
+  height: 64px;
+  border-bottom: 1px solid var(--color-border) !important;
+  background: var(--color-card-bg) !important;
+}
+
+app-root .workspace-kicker {
+  color: var(--color-muted) !important;
+}
+
+app-root .workspace-bar h1 {
+  color: var(--color-text) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 16px !important;
+  font-weight: 600;
+}
+
+app-root .workspace-chip {
+  border-color: var(--color-border) !important;
+  background: var(--color-primary-light) !important;
+  color: var(--color-primary) !important;
+}
+
+app-root .auth-shell {
+  background: var(--color-app-bg) !important;
+}
+
+app-root .auth-card {
+  width: min(100%, 28rem) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+app-root .public-shell {
+  background: var(--color-card-bg) !important;
+}
+
+app-root .page-heading,
+app-root .section-heading,
+app-root .dashboard-section-heading,
+app-root .card,
+app-root [class*='card']:not(.card-body):not(.card-header):not(.card-footer),
+app-root [class*='empty-state'],
+app-root [class*='provision-panel'] {
+  border-color: var(--color-border) !important;
+  border-radius: 12px !important;
+  background: var(--color-card-bg) !important;
+  color: var(--color-text) !important;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 5%);
+}
+
+app-root .page-heading,
+app-root .section-heading {
+  padding: 16px 20px;
+}
+
+app-root .summary-card-accent,
+app-root .stat-card-accent {
+  border-color: #bfdbfe !important;
+  background: var(--color-primary-light) !important;
+}
+
+app-root .summary-card strong,
+app-root .stat-value,
+app-root .property-heading h3,
+app-root .task-heading h2,
+app-root .team-card-heading h2,
+app-root .account-card-heading h2,
+app-root .room-type-name,
+app-root .property-metric strong {
+  color: var(--color-text) !important;
+}
+
+app-root .summary-label,
+app-root .stat-label,
+app-root .property-metric > span,
+app-root .property-metric small,
+app-root .task-location,
+app-root .task-description {
+  color: var(--color-muted) !important;
+}
+
+app-root .summary-detail,
+app-root .stat-detail {
+  color: var(--color-secondary) !important;
+}
+
+app-root .property-summary,
+app-root .task-instructions,
+app-root .team-table thead th {
+  border-color: var(--color-border) !important;
+  background: var(--color-hover-bg) !important;
+  color: var(--color-secondary) !important;
+}
+
+app-root .property-metric {
+  border-color: var(--color-border) !important;
+}
+
+app-root .property-metric strong {
+  color: var(--color-primary) !important;
+}
+
+app-root .task-type,
+app-root .task-priority,
+app-root .task-status,
+app-root .property-count,
+app-root .team-total {
+  border-color: var(--color-border) !important;
+  background: var(--color-hover-bg) !important;
+  color: var(--color-secondary) !important;
+}
+
+app-root .task-priority.priority-high,
+app-root .task-status.status-hold {
+  border-color: #fde68a !important;
+  background: var(--color-warning-bg) !important;
+  color: #92400e !important;
+}
+
+app-root .task-status.status-progress,
+app-root .task-type {
+  border-color: #bfdbfe !important;
+  background: var(--color-primary-light) !important;
+  color: #1e40af !important;
+}
+
+app-root .provision-icon {
+  background: var(--color-primary-light) !important;
+  color: var(--color-primary) !important;
+}
+
+app-root .tenant-health {
+  border: 1px solid var(--color-border) !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  color: var(--color-secondary) !important;
+}
+
+app-root .health-indicator {
+  background: var(--color-success) !important;
+}
+
+app-root .status-active,
+app-root .status-badge.status-active,
+app-root .property-status:not(.status-inactive) {
+  border-color: #bbf7d0 !important;
+  background: var(--color-success-bg) !important;
+  color: #166534 !important;
+}
+
+app-root .status-pending,
+app-root .status-inactive {
+  border-color: var(--color-border) !important;
+  background: var(--color-hover-bg) !important;
+  color: var(--color-secondary) !important;
+}
+
+app-root .status-pending,
+app-root .status-badge.status-pending,
+app-root .badge.text-bg-warning {
+  border-color: #fde68a !important;
+  background: var(--color-warning-bg) !important;
+  color: #92400e !important;
+}
+
+app-root .badge.text-bg-success {
+  border-color: #bbf7d0 !important;
+  background: var(--color-success-bg) !important;
+  color: #166534 !important;
+}
+
+app-root .badge.text-bg-danger {
+  border-color: #fecaca !important;
+  background: var(--color-danger-bg) !important;
+  color: #991b1b !important;
+}
+
+app-root .badge.text-bg-secondary,
+app-root .badge.text-bg-light {
+  border-color: var(--color-border) !important;
+  background: var(--color-hover-bg) !important;
+  color: var(--color-secondary) !important;
+}
+
+app-root .status-active,
+app-root .status-pending,
+app-root .status-inactive,
+app-root .status-rejected,
+app-root .status-processing,
+app-root .status-badge,
+app-root .property-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+app-root .status-rejected,
+app-root .status-danger {
+  border-color: #fecaca !important;
+  background: var(--color-danger-bg) !important;
+  color: #991b1b !important;
+}
+
+app-root .status-processing {
+  border-color: #bfdbfe !important;
+  background: #dbeafe !important;
+  color: #1e40af !important;
+}
+
+app-root .btn {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+app-root .btn-primary {
+  border-color: var(--color-primary) !important;
+  background: var(--color-primary) !important;
+  color: #fff !important;
+}
+
+app-root .btn-primary:hover:not(:disabled) {
+  border-color: var(--color-primary-hover) !important;
+  background: var(--color-primary-hover) !important;
+}
+
+app-root .btn-secondary,
+app-root .btn-outline-secondary {
+  border-color: var(--color-disabled-bg) !important;
+  background: var(--color-disabled-bg) !important;
+  color: var(--color-text-secondary) !important;
+}
+
+app-root .btn-success {
+  border-color: var(--color-success) !important;
+  background: var(--color-success) !important;
+  color: #fff !important;
+}
+
+app-root .btn-danger {
+  border-color: var(--color-danger) !important;
+  background: var(--color-danger) !important;
+  color: #fff !important;
+}
+
+app-root .btn-warning {
+  border-color: var(--color-warning) !important;
+  background: var(--color-warning) !important;
+  color: #fff !important;
+}
+
+app-root .btn-outline-primary {
+  border-color: var(--color-primary) !important;
+  background: #fff !important;
+  color: var(--color-primary) !important;
+}
+
+app-root .btn-outline-primary:hover:not(:disabled) {
+  background: var(--color-primary-light) !important;
+}
+
+app-root .btn:disabled,
+app-root .btn.disabled {
+  border-color: var(--color-disabled-bg) !important;
+  background: var(--color-disabled-bg) !important;
+  color: var(--color-muted) !important;
+  opacity: 1;
+}
+
+app-root .form-label,
+app-root label {
+  margin-bottom: 6px;
+  color: var(--color-text-secondary) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+
+app-root .form-control,
+app-root .form-select,
+app-root input:not([type='checkbox']):not([type='radio']),
+app-root textarea,
+app-root select {
+  min-height: 42px;
+  border: 1px solid var(--color-input-border) !important;
+  border-radius: 8px !important;
+  background-color: var(--color-card-bg) !important;
+  color: var(--color-text) !important;
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+app-root textarea.form-control,
+app-root textarea {
+  min-height: 96px;
+}
+
+app-root input::placeholder,
+app-root textarea::placeholder,
+app-root .form-control::placeholder {
+  color: var(--color-placeholder) !important;
+  opacity: 1;
+}
+
+app-root .form-control:focus,
+app-root .form-select:focus,
+app-root input:focus,
+app-root textarea:focus,
+app-root select:focus {
+  border-color: var(--color-primary) !important;
+  background-color: #fff !important;
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 14%) !important;
+  outline: 0;
+}
+
+app-root .form-control:disabled,
+app-root .form-select:disabled,
+app-root input:disabled,
+app-root textarea:disabled,
+app-root select:disabled {
+  border-color: var(--color-border) !important;
+  background: var(--color-disabled-bg) !important;
+  color: var(--color-muted) !important;
+}
+
+app-root .form-control.is-invalid,
+app-root .form-select.is-invalid,
+app-root .is-invalid,
+app-root [aria-invalid='true'] {
+  border-color: var(--color-danger) !important;
+}
+
+app-root .invalid-feedback,
+app-root .text-danger {
+  color: var(--color-danger) !important;
+}
+
+app-root .valid-feedback,
+app-root .text-success {
+  color: var(--color-success) !important;
+}
+
+app-root .form-text {
+  color: var(--color-muted) !important;
+  font-size: 12px;
+}
+
+app-root input[type='checkbox'],
+app-root input[type='radio'],
+app-root .form-check-input {
+  accent-color: var(--color-primary);
+}
+
+app-root .form-check-input:checked {
+  border-color: var(--color-primary) !important;
+  background-color: var(--color-primary) !important;
+}
+
+app-root input[type='file']::file-selector-button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+app-root .table {
+  --bs-table-bg: #fff;
+  --bs-table-color: #334155;
+  --bs-table-border-color: #e2e8f0;
+  --bs-table-hover-bg: #f8fafc;
+  --bs-table-hover-color: #0f172a;
+  --bs-table-striped-bg: #f8fafc;
+  --bs-table-striped-color: #334155;
+
+  margin-bottom: 0;
+  font-size: 13px;
+}
+
+app-root .table thead th,
+app-root .table > thead {
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+app-root .table > :not(caption) > * > * {
+  border-bottom-color: var(--color-border) !important;
+  padding: 12px 14px;
+}
+
+app-root .table tbody td,
+app-root .table tbody th {
+  background-color: #fff;
+  color: #334155;
+  vertical-align: middle;
+}
+
+app-root .table-hover > tbody > tr:hover > *,
+app-root .table tbody tr:hover > * {
+  background: #f8fafc !important;
+  color: #0f172a;
+}
+
+app-root .table .selected,
+app-root .table tr[aria-selected='true'] > * {
+  background: #eff6ff !important;
+}
+
+app-root .table-responsive {
+  border-radius: 8px;
+}
+
+app-root .pagination .page-link {
+  border-color: var(--color-border);
+  color: var(--color-primary);
+}
+
+app-root .pagination .active .page-link {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+app-root .alert {
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+app-root .alert-success {
+  border-color: #bbf7d0 !important;
+  background: var(--color-success-bg) !important;
+  color: #166534 !important;
+}
+
+app-root .alert-warning {
+  border-color: #fde68a !important;
+  background: var(--color-warning-bg) !important;
+  color: #92400e !important;
+}
+
+app-root .alert-danger {
+  border-color: #fecaca !important;
+  background: var(--color-danger-bg) !important;
+  color: #991b1b !important;
+}
+
+app-root .alert-info {
+  border-color: #bae6fd !important;
+  background: var(--color-info-bg) !important;
+  color: #075985 !important;
+}
+
+app-root .dropdown-menu,
+app-root .modal-content {
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgb(15 23 42 / 12%);
+  color: var(--color-text);
+}
+
+app-root .dropdown-item {
+  color: var(--color-text-secondary);
+}
+
+app-root .dropdown-item:hover,
+app-root .dropdown-item:focus {
+  background: var(--color-hover-bg);
+  color: var(--color-text);
+}
+
+app-root :focus-visible {
+  outline: 3px solid rgb(37 99 235 / 55%);
+  outline-offset: 2px;
+}
+
+/* Tenant website templates retain their configured brand and editorial styling. */
+app-root .hotel-site .page-heading,
+app-root .hotel-site .section-heading {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+app-root .hotel-site [class*='card'] {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+app-root .hotel-site .property-card {
+  border: 1px solid #e6e1d7 !important;
+  background: var(--card-background) !important;
+}
+
+app-root .hotel-site h1,
+app-root .hotel-site h2,
+app-root .hotel-site h3 {
+  color: var(--brand-color) !important;
+  font-family: var(--title-font) !important;
+}
+
+app-root .hotel-site .hero-copy h1 {
+  color: #fff !important;
+}
+
+app-root .hotel-site p {
+  color: inherit !important;
+}
+
+app-root .hotel-site .eyebrow {
+  color: var(--accent-color) !important;
+}
+
+app-root .hotel-site .hero-subtitle {
+  color: rgb(255 255 255 / 88%) !important;
+}
+
+app-root .hotel-site .muted,
+app-root .hotel-site .property-location,
+app-root .hotel-site .contact-intro,
+app-root .hotel-site .contact-detail {
+  color: #68778b !important;
+}
+
+app-root .hotel-site .booking-intro-inner > p {
+  color: #66716b !important;
+}
+
+app-root .hotel-site .contact-form label {
+  color: #34463e !important;
+}
+
+app-root .hotel-site .contact-form input,
+app-root .hotel-site .contact-form textarea {
+  min-height: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid #d9ddd9 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #23334a !important;
+  box-shadow: none !important;
+}
+
+app-root .hotel-site .contact-form input:focus,
+app-root .hotel-site .contact-form textarea:focus {
+  border-bottom-color: var(--brand-color) !important;
+  box-shadow: 0 1px 0 var(--brand-color) !important;
+}
+
+app-root .company-workspace h1,
+app-root .workspace h1 {
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+
+app-root .company-workspace h2,
+app-root .workspace h2 {
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+}
+
+app-root .company-workspace h3,
+app-root .workspace h3 {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+}
+
+app-root
+  :is(app-login-page, app-forgot-password-page, app-reset-password-page, app-change-password-page)
+  main {
+  padding: 2rem !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 7%) !important;
+}
+
+app-root
+  :is(app-login-page, app-forgot-password-page, app-reset-password-page, app-change-password-page)
+  h1 {
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+
+app-root
+  :is(app-login-page, app-forgot-password-page, app-reset-password-page, app-change-password-page)
+  button {
+  min-height: 40px !important;
+  margin-top: 0.5rem;
+  padding: 8px 16px;
+  border: 1px solid var(--color-primary) !important;
+  border-radius: 8px !important;
+  background: var(--color-primary) !important;
+  color: #fff !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+
+app-root
+  :is(app-login-page, app-forgot-password-page, app-reset-password-page, app-change-password-page)
+  button:hover:not(:disabled) {
+  border-color: var(--color-primary-hover) !important;
+  background: var(--color-primary-hover) !important;
+}
+
+app-root app-login-page .secondary-action {
+  border: 1px solid var(--color-primary) !important;
+  background: #fff !important;
+  color: var(--color-primary) !important;
+}
+
+app-root app-login-page .secondary-action:hover:not(:disabled) {
+  background: var(--color-primary-light) !important;
+}
+
+app-root
+  :is(app-login-page, app-forgot-password-page, app-reset-password-page, app-change-password-page)
+  a {
+  color: var(--color-primary) !important;
+}
+
+app-root
+  :is(app-login-page, app-forgot-password-page, app-reset-password-page, app-change-password-page)
+  a:hover {
+  color: var(--color-primary-hover) !important;
+}
+
+app-root app-login-page.tenant-login {
+  background: var(--color-app-bg) !important;
+}
+
+app-root
+  :is(app-login-page, app-forgot-password-page, app-reset-password-page, app-change-password-page)
+  .error {
+  color: var(--color-danger) !important;
+}
+
+app-root app-workspaces-page {
+  display: block;
+  min-height: 100vh;
+  background: var(--color-app-bg) !important;
+}
+
+app-root app-workspaces-page .workspace-action {
+  border-color: var(--color-primary) !important;
+  background: var(--color-primary) !important;
+  color: #fff !important;
+}
+
+app-root app-workspaces-page .workspace-action:hover:not(:disabled) {
+  border-color: var(--color-primary-hover) !important;
+  background: var(--color-primary-hover) !important;
+}
+
+app-root app-workspaces-page .workspace-heading h1 {
+  color: var(--color-text) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+
+app-root app-workspaces-page .workspace-card,
+app-root app-workspaces-page .empty-workspaces {
+  border: 1px solid var(--color-border) !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 5%) !important;
+}
+
+@media (max-width: 61.99rem) {
+  app-admin-navigation {
+    flex-basis: auto !important;
+  }
+}

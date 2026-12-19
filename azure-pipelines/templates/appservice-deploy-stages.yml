@@ -1,0 +1,75 @@
+parameters:
+  - name: artifactName
+    type: string
+  - name: packageName
+    type: string
+  - name: appType
+    type: string
+  - name: startupCommand
+    type: string
+  - name: smokeType
+    type: string
+  - name: environments
+    type: object
+
+stages:
+  - ${{ each environment in parameters.environments }}:
+      - stage: Deploy${{ environment.id }}
+        displayName: Deploy ${{ environment.name }}
+        dependsOn: ${{ environment.dependsOn }}
+        condition: ${{ environment.condition }}
+        jobs:
+          - deployment: DeployWebApp
+            displayName: Deploy ${{ environment.appName }}
+            environment: ${{ environment.name }}
+            strategy:
+              runOnce:
+                deploy:
+                  steps:
+                    - download: current
+                      artifact: ${{ parameters.artifactName }}
+
+                    - task: AzureWebApp@1
+                      displayName: Deploy immutable artifact
+                      inputs:
+                        azureSubscription: hotel-saas-azure-wif
+                        appType: ${{ parameters.appType }}
+                        appName: ${{ environment.appName }}
+                        package: $(Pipeline.Workspace)/${{ parameters.artifactName }}/${{ parameters.packageName }}
+                        deploymentMethod: zipDeploy
+                        startUpCommand: ${{ parameters.startupCommand }}
+
+                    - ${{ if eq(parameters.smokeType, 'api') }}:
+                        - bash: |
+                            set -euo pipefail
+                            curl --fail --silent --show-error --retry 10 --retry-delay 5 --retry-connrefused "$APP_URL/health"
+                            curl --fail --silent --show-error --retry 10 --retry-delay 5 --retry-connrefused "$APP_URL/ready"
+                            headers=$(curl --silent --show-error --retry 10 --retry-delay 5 --retry-connrefused \
+                              --fail \
+                              --output /dev/null --dump-header - \
+                              --request OPTIONS \
+                              --header "Origin: $FRONTEND_URL" \
+                              --header "Access-Control-Request-Method: GET" \
+                              --header "Access-Control-Request-Headers: authorization" \
+                              "$APP_URL/health")
+                            printf '%s\n' "$headers" | grep --fixed-strings --ignore-case \
+                              "access-control-allow-origin: $FRONTEND_URL"
+                          displayName: Smoke test API, database readiness, and CORS
+                          env:
+                            APP_URL: ${{ environment.appUrl }}
+                            FRONTEND_URL: ${{ environment.frontendUrl }}
+                    - ${{ else }}:
+                        - bash: |
+                            set -euo pipefail
+                            index=$(curl --fail --silent --show-error --retry 10 --retry-delay 5 --retry-connrefused "$APP_URL/")
+                            printf '%s' "$index" | grep --fixed-strings '<app-root>'
+                            deep_link=$(curl --fail --silent --show-error --retry 10 --retry-delay 5 --retry-connrefused \
+                              --header 'Accept: text/html' "$APP_URL/login")
+                            printf '%s' "$deep_link" | grep --fixed-strings '<app-root>'
+                            runtime_config=$(curl --fail --silent --show-error --retry 10 --retry-delay 5 --retry-connrefused \
+                              "$APP_URL/runtime-config.js")
+                            printf '%s' "$runtime_config" | grep --fixed-strings "$API_URL"
+                          displayName: Smoke test frontend, SPA fallback, and runtime config
+                          env:
+                            APP_URL: ${{ environment.appUrl }}
+                            API_URL: ${{ environment.apiUrl }}

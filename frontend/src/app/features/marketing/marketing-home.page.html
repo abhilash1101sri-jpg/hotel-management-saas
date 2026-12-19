@@ -1,0 +1,225 @@
+<div class="marketing-site">
+  <header class="site-header">
+    <nav class="container navbar navbar-expand-md" aria-label="Main navigation">
+      <a class="brand navbar-brand" routerLink="/" aria-label="Hotel Management home">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>Hotel Management</span>
+      </a>
+      <div class="nav-links">
+        <a href="#directory">Hotels</a>
+        <a href="#platform">Platform</a>
+        <a href="#capabilities">Capabilities</a>
+        <a class="login-link" routerLink="/login">Log in <span aria-hidden="true">↗</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-6 hero-copy">
+            <p class="eyebrow"><span></span> Hospitality operations, connected</p>
+            <h1>Make every property easier to run.</h1>
+            <p class="hero-description">
+              Bring your company, properties, rooms, and daily hotel operations into one clear
+              workspace, built for the people who make every stay matter.
+            </p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#capabilities">
+                Explore the platform <span aria-hidden="true">↓</span>
+              </a>
+              <a class="button button-secondary" routerLink="/login">
+                Log in <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+            <p class="hero-note">For independent hotels and growing property groups.</p>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="workspace-preview" aria-hidden="true">
+              <div class="preview-topbar">
+                <div class="preview-brand"><span class="preview-brand-mark">H</span> Workspace</div>
+                <span class="preview-avatar">A</span>
+              </div>
+              <div class="preview-body">
+                <div class="preview-content">
+                  <div class="preview-heading">
+                    <div>
+                      <span class="preview-kicker">COMPANY WORKSPACE</span>
+                      <span class="preview-title">Portfolio overview</span>
+                    </div>
+                    <span class="preview-filter">All properties⌄</span>
+                  </div>
+                  <div class="preview-summary">
+                    <div><span>Properties</span><i></i><i></i></div>
+                    <div><span>Room types</span><i></i><i></i></div>
+                    <div><span>Operations</span><i></i><i></i></div>
+                  </div>
+                  <div class="preview-panel">
+                    <div class="panel-heading">
+                      <span>Property overview</span>
+                      <span class="panel-period">Today⌄</span>
+                    </div>
+                    <div class="property-row">
+                      <span class="property-icon">01</span>
+                      <span class="property-lines"><i></i><i></i></span>
+                      <span class="status status-green"></span>
+                    </div>
+                    <div class="property-row">
+                      <span class="property-icon icon-sand">02</span>
+                      <span class="property-lines"><i></i><i></i></span>
+                      <span class="status status-amber"></span>
+                    </div>
+                    <div class="property-row">
+                      <span class="property-icon icon-blue">03</span>
+                      <span class="property-lines"><i></i><i></i></span>
+                      <span class="status status-green"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="visually-hidden">Illustrative company dashboard preview.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="directory-section" id="directory" aria-labelledby="directory-heading">
+      <div class="container">
+        <div
+          class="directory-heading d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4"
+        >
+          <div>
+            <p class="eyebrow"><span></span> Public hotel directory</p>
+            <h2 id="directory-heading">Find your next stay.</h2>
+          </div>
+          <p>Browse hotel companies that have published their websites on our platform.</p>
+        </div>
+
+        @if (directoryLoading()) {
+          <p class="directory-status alert alert-light border mb-0" role="status">
+            Loading published hotel websites…
+          </p>
+        } @else if (directoryError()) {
+          <div class="directory-error alert alert-danger mb-0" role="alert">
+            <p class="mb-2">{{ directoryError() }}</p>
+            <button type="button" class="btn btn-outline-danger btn-sm" (click)="loadDirectory()">
+              Try again
+            </button>
+          </div>
+        } @else if (publicCompanies().length === 0) {
+          <p class="directory-empty alert alert-light border mb-0">
+            No hotel websites have been listed yet. Please check back soon.
+          </p>
+        } @else {
+          <div class="row g-3">
+            @for (company of publicCompanies(); track company.tenantSlug) {
+              <div class="col-12 col-md-6 col-xl-4">
+                <article class="company-listing-card card h-100">
+                  <div class="card-body d-flex flex-column align-items-start">
+                    <p class="text-uppercase small fw-semibold text-secondary mb-2">
+                      Hotel company
+                    </p>
+                    <h3>{{ company.companyName }}</h3>
+                    <p class="text-secondary fw-semibold mt-3 mb-0">{{ company.heroTitle }}</p>
+                    @if (company.heroSubtitle) {
+                      <p class="text-secondary small mt-1 mb-3">{{ company.heroSubtitle }}</p>
+                    }
+                    <a
+                      class="listing-link d-inline-flex gap-2 mt-auto pt-3"
+                      [routerLink]="['/', company.tenantSlug]"
+                      [attr.aria-label]="'Visit ' + company.companyName + ' public website'"
+                    >
+                      Visit website <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </article>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="intro-section" id="platform">
+      <div class="container">
+        <div class="row align-items-end g-4">
+          <div class="col-lg-7">
+            <p class="eyebrow"><span></span> One platform, every property</p>
+            <h2>Hospitality runs better when everything works together.</h2>
+          </div>
+          <p class="col-lg-4 offset-lg-1 intro-copy">
+            From company-level oversight to the room-level details, give your teams a shared place
+            to keep the work moving.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="capabilities-section" id="capabilities">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow"><span></span> Designed around hotel operations</p>
+          <h2>Less switching. More time for guests.</h2>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-4">
+            <article class="capability-card">
+              <span class="card-index">01</span>
+              <h3>See the whole portfolio</h3>
+              <p>
+                Move from a company overview into each property, with the right context at every
+                level.
+              </p>
+            </article>
+          </div>
+          <div class="col-md-4">
+            <article class="capability-card">
+              <span class="card-index">02</span>
+              <h3>Keep room operations clear</h3>
+              <p>
+                Understand room types, availability, housekeeping needs, and out-of-service rooms at
+                a glance.
+              </p>
+            </article>
+          </div>
+          <div class="col-md-4">
+            <article class="capability-card">
+              <span class="card-index">03</span>
+              <h3>Make informed decisions</h3>
+              <p>
+                Bring operational and business insights together, with access shaped by each team
+                member’s role.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing-section">
+      <div class="container closing-panel">
+        <div>
+          <p class="eyebrow"><span></span> Your properties, in sync</p>
+          <h2>Make room for better hospitality.</h2>
+        </div>
+        <a class="button button-light" routerLink="/login">
+          Go to your workspace <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand footer-brand" routerLink="/">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>Hotel Management</span>
+      </a>
+      <span>Built for better hotel operations.</span>
+      <a class="footer-login" routerLink="/login">Log in <span aria-hidden="true">↗</span></a>
+    </div>
+  </footer>
+</div>

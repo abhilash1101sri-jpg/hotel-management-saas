@@ -1,0 +1,209 @@
+.page-heading,
+.section-heading,
+.property-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.page-heading {
+  margin-bottom: 1.5rem;
+}
+
+.heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.summary-grid {
+  margin-bottom: 2rem;
+}
+
+.summary-card {
+  display: grid;
+  min-height: 7.5rem;
+  align-content: space-between;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+}
+
+.summary-card strong {
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.section-heading {
+  align-items: end;
+  margin-bottom: 1rem;
+}
+
+.property-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.property-card {
+  overflow: hidden;
+}
+
+.property-heading {
+  align-items: center;
+  padding: 1.15rem 1.35rem;
+}
+
+.property-title {
+  min-width: 0;
+}
+
+.property-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.property-heading h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.property-heading p {
+  margin: 0.25rem 0 0;
+}
+
+.property-count {
+  flex: 0 0 auto;
+  padding: 0.4rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.property-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 1.35rem;
+  border-radius: 0.7rem;
+}
+
+.property-metric {
+  display: grid;
+  align-content: center;
+  gap: 0.25rem;
+  min-height: 4.5rem;
+  padding: 0.7rem 0.9rem;
+  border-right: 1px solid;
+}
+
+.property-metric > span,
+.property-metric small {
+  font-size: 0.75rem;
+}
+
+.property-metric strong {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.room-table-wrap {
+  margin: 1rem 1.35rem 0;
+}
+
+.room-table {
+  min-width: 52rem;
+}
+
+.room-type-name {
+  font-weight: 600;
+}
+
+.inventory-warning {
+  margin: 0 1.35rem 1rem;
+}
+
+.revenue-notice {
+  margin: 0.7rem 1.35rem 0;
+}
+
+.empty-room-types {
+  margin: 1rem 1.35rem;
+}
+
+.property-link {
+  display: inline-flex;
+  gap: 0.45rem;
+  margin: 0.85rem 1.35rem 1rem;
+  text-decoration: none;
+}
+
+.empty-state {
+  display: grid;
+  justify-items: center;
+  padding: 2.5rem 1rem;
+  text-align: center;
+}
+
+.empty-state p {
+  margin: 0.4rem 0 1rem;
+}
+
+@media (max-width: 767.98px) {
+  .page-heading,
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .heading-actions {
+    width: 100%;
+  }
+
+  .heading-actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .property-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .property-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .property-metric:nth-child(2) {
+    border-right: 0;
+  }
+
+  .property-metric:nth-child(-n + 2) {
+    border-bottom: 1px solid;
+  }
+
+  .property-metric-operations {
+    grid-column: 1 / -1;
+    border-right: 0;
+  }
+
+  .room-table-wrap,
+  .property-summary {
+    margin-inline: 0.9rem;
+  }
+
+  .inventory-warning {
+    margin-inline: 0.9rem;
+  }
+
+  .property-link {
+    margin-left: 0.9rem;
+  }
+}

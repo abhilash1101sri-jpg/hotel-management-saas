@@ -1,0 +1,15 @@
+<div class="admin-shell d-flex flex-column flex-lg-row min-vh-100">
+  <app-admin-navigation title="Super Admin" [items]="navigationItems" />
+  <main class="workspace flex-grow-1 min-w-0">
+    <header class="workspace-bar">
+      <div>
+        <p class="workspace-kicker">Platform operations</p>
+        <h1>Super Admin workspace</h1>
+      </div>
+      <span class="workspace-chip">Platform control</span>
+    </header>
+    <div class="workspace-content p-3 p-md-4">
+      <router-outlet />
+    </div>
+  </main>
+</div>

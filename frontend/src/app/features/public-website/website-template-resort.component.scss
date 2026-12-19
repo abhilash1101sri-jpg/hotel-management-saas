@@ -1,0 +1,208 @@
+.layout-resort {
+  --site-background: #f8f6f0;
+  --hero-background: linear-gradient(125deg, #1d342b, #768979);
+  --title-font: Georgia, 'Times New Roman', serif;
+  --card-background: #fff;
+  --footer-background: #202d28;
+  color: #303a33;
+}
+
+.layout-resort .site-announcement {
+  display: flex;
+  min-height: 2.15rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem clamp(1rem, 5vw, 5rem);
+  background: #263a31;
+  color: #f3efe6;
+  font-size: 0.67rem;
+  letter-spacing: 0.08em;
+}
+
+.layout-resort .site-announcement a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.layout-resort .site-header {
+  border-bottom: 1px solid #e9e3d8;
+  background: #fcfbf7;
+}
+
+.layout-resort .brand {
+  color: var(--brand-color);
+  font-size: 1.5rem;
+}
+
+.layout-resort .site-header nav a {
+  color: #46564c;
+  font-size: 0.76rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.layout-resort .site-header nav a:hover {
+  color: var(--brand-color);
+}
+
+.header-reserve-link {
+  padding: 0.75rem 1rem;
+  background: var(--brand-color);
+  color: #fff !important;
+  font-size: 0.72rem !important;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.layout-resort .hero {
+  min-height: clamp(35rem, 68vw, 48rem);
+}
+
+.layout-resort .hero::after {
+  background: linear-gradient(
+    90deg,
+    rgb(23 39 32 / 78%),
+    rgb(23 39 32 / 42%) 54%,
+    rgb(23 39 32 / 10%)
+  );
+}
+
+.layout-resort .hero-copy {
+  max-width: 46rem;
+  border-color: var(--accent-color);
+}
+
+.layout-resort .hero-copy h1 {
+  color: #fff;
+}
+
+.layout-resort .booking-intro {
+  margin-top: -2.25rem;
+}
+
+.layout-resort .booking-intro-inner {
+  min-height: 8rem;
+  border-bottom: 2px solid var(--accent-color);
+  background: #f0ece3;
+}
+
+.layout-resort .booking-intro h2 {
+  color: var(--brand-color);
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+}
+
+.layout-resort .booking-intro .eyebrow,
+.layout-resort .content-section .eyebrow {
+  color: #9c7d4d;
+}
+
+.layout-resort .booking-intro .primary-link {
+  background: var(--brand-color);
+  color: #fff;
+  font-size: 0.7rem;
+}
+
+.booking-cta {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.layout-resort .about-section {
+  background: #fcfbf7;
+}
+
+.layout-resort .content-section h2 {
+  color: var(--brand-color);
+}
+
+.layout-resort .rich-content {
+  color: #606b62;
+}
+
+.layout-resort .stays-section,
+.layout-resort .contact-section {
+  background: #f1eee6;
+}
+
+.layout-resort .property-card {
+  border-color: #e5dfd3;
+  box-shadow: 0 0.7rem 2rem rgb(43 53 44 / 7%);
+}
+
+.layout-resort .property-card h3,
+.layout-resort .property-booking {
+  color: var(--brand-color);
+}
+
+.layout-resort .gallery-grid img {
+  border-radius: 0.2rem;
+}
+
+.amenities-section {
+  background: #fff;
+}
+
+.facility-card {
+  height: 100%;
+  padding: 1.5rem;
+  border: 1px solid #e8e2d6;
+  background: var(--card-background);
+}
+
+.facility-mark {
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  border: 1px solid var(--accent-color);
+  border-radius: 50%;
+  color: var(--accent-color);
+}
+
+.facility-card h3 {
+  margin-bottom: 0.6rem;
+  color: var(--brand-color);
+  font-family: var(--title-font);
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+
+.facility-card p {
+  margin-bottom: 0.8rem;
+  color: #68716b;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.facility-card small {
+  color: #8a806e;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.layout-resort .contact-form {
+  border: 1px solid #e7e1d6;
+}
+
+.layout-resort .contact-form button {
+  background: var(--brand-color);
+}
+
+.layout-resort .site-footer {
+  background: var(--footer-background);
+}
+
+@media (max-width: 767.98px) {
+  .layout-resort .booking-intro {
+    margin-top: 0;
+  }
+
+  .booking-cta {
+    justify-content: flex-start;
+  }
+}

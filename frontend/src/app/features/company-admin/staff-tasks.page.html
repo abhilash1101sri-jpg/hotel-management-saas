@@ -1,0 +1,151 @@
+<section class="container-fluid staff-tasks-page px-0">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Your shift</p>
+      <h1 class="page-title">My assigned tasks</h1>
+      <p class="page-description">
+        Work through your housekeeping and maintenance assignments. Add a note whenever you update a
+        task.
+      </p>
+    </div>
+  </header>
+
+  @if (!loading() && !errorMessage() && tasks().length > 0) {
+    <section class="task-summary row g-3" aria-label="Task summary">
+      <div class="col-12 col-sm-4">
+        <article class="summary-card">
+          <span>Assigned to you</span>
+          <strong>{{ tasks().length }}</strong>
+        </article>
+      </div>
+      <div class="col-12 col-sm-4">
+        <article class="summary-card">
+          <span>In progress</span>
+          <strong>{{ tasksInProgress() }}</strong>
+        </article>
+      </div>
+      <div class="col-12 col-sm-4">
+        <article class="summary-card summary-card-attention">
+          <span>High priority</span>
+          <strong>{{ highPriorityTasks() }}</strong>
+        </article>
+      </div>
+    </section>
+  }
+
+  @if (errorMessage()) {
+    <p class="alert alert-danger" role="alert">{{ errorMessage() }}</p>
+  }
+  @if (successMessage()) {
+    <p class="alert alert-success" role="status">{{ successMessage() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="loading-state" aria-live="polite">Loading your assignments…</p>
+  } @else if (tasks().length === 0) {
+    <section class="empty-state" aria-labelledby="empty-tasks-heading">
+      <h2 id="empty-tasks-heading">You’re all caught up</h2>
+      <p>New assignments from your manager will show up here.</p>
+    </section>
+  } @else {
+    <section class="tasks-section" aria-labelledby="tasks-heading">
+      <div class="tasks-heading">
+        <div>
+          <h2 id="tasks-heading">Your work</h2>
+          <p>Update a task when you start or finish it.</p>
+        </div>
+        <span class="task-count">{{ tasks().length }} assigned</span>
+      </div>
+      <div class="row g-3">
+        @for (task of tasks(); track taskKey(task)) {
+          <div class="col-12 col-xl-6">
+            <article class="task-card">
+              <div class="task-heading">
+                <div>
+                  <div class="task-badges">
+                    <span class="task-type">
+                      {{ task.taskType === 'housekeeping' ? 'Housekeeping' : 'Maintenance' }}
+                    </span>
+                    <span
+                      class="task-priority"
+                      [class.priority-high]="task.priority === 'high'"
+                      [class.priority-low]="task.priority === 'low'"
+                    >
+                      {{ task.priority }} priority
+                    </span>
+                  </div>
+                  <h2>{{ task.title }}</h2>
+                  <p class="task-location">
+                    <strong>{{ task.propertyName }}</strong>
+                    <span aria-hidden="true">·</span>
+                    Room {{ task.roomNumber }}
+                  </p>
+                </div>
+                <span
+                  class="task-status"
+                  [class.status-progress]="task.status === 'in_progress'"
+                  [class.status-hold]="task.status === 'on_hold'"
+                >
+                  {{ task.status.replace('_', ' ') }}
+                </span>
+              </div>
+
+              @if (task.description) {
+                <p class="task-description">{{ task.description }}</p>
+              }
+              @if (task.instructions) {
+                <div class="task-instructions">
+                  <span>Instructions</span>
+                  <p>{{ task.instructions }}</p>
+                </div>
+              }
+
+              <div class="task-update row g-3">
+                <div class="col-12">
+                  <label class="form-label" [for]="'task-status-' + taskKey(task)"
+                    >Next status</label
+                  >
+                  <select
+                    class="form-select"
+                    [id]="'task-status-' + taskKey(task)"
+                    [value]="selectedStatus(task)"
+                    (change)="setStatus(task, $event)"
+                  >
+                    @for (status of availableStatuses(task); track status.value) {
+                      <option [value]="status.value">{{ status.label }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label" [for]="'task-comment-' + taskKey(task)">
+                    Work note <span aria-hidden="true">*</span>
+                  </label>
+                  <textarea
+                    class="form-control"
+                    [id]="'task-comment-' + taskKey(task)"
+                    rows="3"
+                    maxlength="1000"
+                    required
+                    [value]="commentForTask(task)"
+                    (input)="setComment(task, $event)"
+                    placeholder="Add a short update before saving"
+                  ></textarea>
+                </div>
+                <div class="col-12 d-flex justify-content-end">
+                  <button
+                    class="btn btn-primary"
+                    type="button"
+                    [disabled]="!canSubmit(task)"
+                    (click)="submitUpdate(task)"
+                  >
+                    {{ savingTask() === taskKey(task) ? 'Saving…' : 'Save task update' }}
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        }
+      </div>
+    </section>
+  }
+</section>

@@ -1,0 +1,92 @@
+<section class="container-fluid company-page">
+  <p class="text-uppercase text-secondary fw-semibold small">Company workspace</p>
+  <h1 class="h2">Company profile &amp; branding</h1>
+  <p class="text-secondary">
+    Update your legal details and the brand colors used across your company workspace.
+  </p>
+
+  <form class="row g-3 mt-2" [formGroup]="form" (ngSubmit)="save()">
+    <div class="col-md-6">
+      <label class="form-label" for="legal-name">Legal name</label>
+      <input
+        id="legal-name"
+        class="form-control"
+        formControlName="legalName"
+        maxlength="250"
+        required
+      />
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="display-name">Display name</label>
+      <input
+        id="display-name"
+        class="form-control"
+        formControlName="displayName"
+        maxlength="250"
+        required
+      />
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="tax-identifier">Tax identifier</label>
+      <input
+        id="tax-identifier"
+        class="form-control"
+        formControlName="taxIdentifier"
+        maxlength="250"
+      />
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="billing-email">Billing email</label>
+      <input
+        id="billing-email"
+        class="form-control"
+        type="email"
+        formControlName="billingEmail"
+        maxlength="320"
+      />
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="logo-url">Logo URL (HTTPS)</label>
+      <input
+        id="logo-url"
+        class="form-control"
+        type="url"
+        formControlName="logoUrl"
+        maxlength="2048"
+      />
+    </div>
+    <div class="col-sm-6">
+      <label class="form-label" for="primary-color">Primary color</label>
+      <input
+        id="primary-color"
+        class="form-control form-control-color"
+        type="color"
+        formControlName="brandPrimaryColor"
+      />
+    </div>
+    <div class="col-sm-6">
+      <label class="form-label" for="accent-color">Accent color</label>
+      <input
+        id="accent-color"
+        class="form-control form-control-color"
+        type="color"
+        formControlName="brandAccentColor"
+      />
+    </div>
+    <div class="col-12">
+      <button class="btn btn-primary" type="submit" [disabled]="saving() || loading()">
+        {{ saving() ? 'Saving…' : 'Save company profile' }}
+      </button>
+    </div>
+  </form>
+
+  @if (loading()) {
+    <p class="mt-3" aria-live="polite">Loading company profile…</p>
+  }
+  @if (errorMessage()) {
+    <p class="alert alert-danger mt-3" role="alert">{{ errorMessage() }}</p>
+  }
+  @if (successMessage()) {
+    <p class="alert alert-success mt-3" role="status">{{ successMessage() }}</p>
+  }
+</section>

@@ -1,0 +1,233 @@
+.property-page {
+  min-height: 100vh;
+  padding-bottom: 4rem;
+  background: #fbf9f4;
+  color: #263d35;
+}
+
+.back-link {
+  color: #4f665a;
+  font-size: 0.84rem;
+  text-decoration: none;
+}
+
+.property-heading {
+  position: relative;
+  min-height: 25rem;
+  overflow: hidden;
+  background: #e6e1d7;
+}
+
+.property-hero-image,
+.property-hero-placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.property-hero-placeholder {
+  background: linear-gradient(125deg, #667c6b, #d2c4ac 55%, #9b927e);
+}
+
+.property-heading::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(18 32 27 / 76%), rgb(18 32 27 / 14%));
+  content: '';
+}
+
+.property-heading-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 46rem;
+  padding: clamp(2rem, 7vw, 5rem);
+  color: #fff;
+}
+
+.eyebrow {
+  margin: 0 0 0.7rem;
+  color: #b49565;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.property-heading h1,
+.section-title h2,
+.property-facilities h2,
+.offline-reservations h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.property-heading h1 {
+  font-size: clamp(2.8rem, 7vw, 5.5rem);
+}
+
+.property-address {
+  color: rgb(255 255 255 / 84%);
+}
+
+.call-link {
+  display: inline-flex;
+  margin-top: 0.8rem;
+  padding: 0.85rem 1.2rem;
+  background: #31564a;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.property-content {
+  padding-block: clamp(3rem, 7vw, 5rem);
+}
+
+.section-title {
+  max-width: 44rem;
+  margin-bottom: 2rem;
+}
+
+.section-title h2,
+.property-facilities h2,
+.offline-reservations h2 {
+  margin-bottom: 0.8rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.section-title > p:last-child,
+.offline-reservations > p:not(.eyebrow) {
+  color: #68716b;
+  line-height: 1.7;
+}
+
+.room-grid {
+  margin-top: 1.5rem;
+}
+
+.room-card {
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid #e6e1d7;
+  background: #fff;
+}
+
+.room-card-image,
+.room-card-placeholder {
+  display: block;
+  width: 100%;
+  height: 14rem;
+  object-fit: cover;
+}
+
+.room-card-placeholder {
+  background: linear-gradient(145deg, #b6ad98, #e1d8c8 52%, #8d9d8e);
+}
+
+.room-card-body {
+  padding: 1.4rem;
+}
+
+.room-card h3,
+.facility-card h3 {
+  color: #31564a;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.55rem;
+  font-weight: 500;
+}
+
+.occupancy,
+.room-description,
+.facility-card p {
+  color: #68716b;
+  font-size: 0.88rem;
+}
+
+.room-rates {
+  margin-top: 1rem;
+  border-top: 1px solid #e6e1d7;
+}
+
+.room-rates p {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 0.8rem;
+  margin: 0;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid #e6e1d7;
+  font-size: 0.83rem;
+}
+
+.room-rates small {
+  grid-column: 1 / -1;
+  color: #68716b;
+}
+
+.rate-hint,
+.no-rate {
+  margin: 1rem 0 0;
+  color: #68716b;
+  font-size: 0.85rem;
+}
+
+.no-rate {
+  color: #8d4a3f;
+}
+
+.room-details-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.2rem;
+  color: #31564a;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.property-facilities {
+  padding-block: 3.5rem;
+  background: #f0ece4;
+}
+
+.facility-card {
+  height: 100%;
+  padding: 1.25rem;
+  border: 1px solid #ded7ca;
+}
+
+.facility-card h3 {
+  font-size: 1.2rem;
+}
+
+.facility-card p {
+  margin: 0;
+}
+
+.offline-reservations {
+  padding-block: 4rem 1rem;
+}
+
+.page-state,
+.empty-state {
+  padding-block: 3rem;
+  color: #68716b;
+}
+
+@media (max-width: 575.98px) {
+  .property-heading {
+    min-height: 21rem;
+  }
+
+  .availability-panel {
+    margin-inline: -0.75rem;
+  }
+}

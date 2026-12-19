@@ -1,0 +1,46 @@
+.finance-page {
+  max-width: 100rem;
+}
+
+.property-picker {
+  min-width: min(100%, 18rem);
+}
+
+.selection-panel {
+  max-width: 66rem;
+}
+
+.summary-card {
+  display: flex;
+  min-height: 5.5rem;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background: var(--bs-tertiary-bg);
+}
+
+.summary-card span {
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+}
+
+.summary-card strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.table {
+  min-width: 56rem;
+}
+
+.card {
+  min-width: 0;
+}
+
+@media (max-width: 767.98px) {
+  .property-picker {
+    width: 100%;
+  }
+}

@@ -1,0 +1,161 @@
+<section class="platform-reports-page container-fluid py-2 py-lg-4">
+  <header class="page-header mb-4">
+    <p class="eyebrow mb-2">Platform workspace</p>
+    <h1 class="page-title mb-2">Platform reports</h1>
+    <p class="intro mb-0">
+      Review company, subscription, and platform usage statistics for the selected stay-date range.
+    </p>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="alert alert-danger" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <section class="card report-card mb-4">
+    <div class="card-body">
+      <form [formGroup]="filters" (ngSubmit)="applyFilters()">
+        <div class="row g-3 align-items-end">
+          <div class="col-12 col-md-4">
+            <label class="form-label" for="report-start-date">Booking check-in from</label>
+            <input
+              class="form-control"
+              id="report-start-date"
+              type="date"
+              formControlName="startDate"
+            />
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="form-label" for="report-end-date">Booking check-in through</label>
+            <input
+              class="form-control"
+              id="report-end-date"
+              type="date"
+              formControlName="endDate"
+            />
+          </div>
+          <div class="col-12 col-md-4">
+            <button class="btn btn-primary w-100" type="submit">Run report</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  @if (loading()) {
+    <p role="status">Loading platform report…</p>
+  } @else if (report(); as stats) {
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-6 col-xl-4">
+        <article class="card report-stat h-100">
+          <div class="card-body">
+            <p class="stat-label">Tenants</p>
+            <p class="stat-value">{{ stats.tenantCount }}</p>
+            <p class="stat-detail mb-0">{{ stats.activeTenantCount }} active</p>
+          </div>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-4">
+        <article class="card report-stat h-100">
+          <div class="card-body">
+            <p class="stat-label">Total companies</p>
+            <p class="stat-value">{{ stats.companyCount }}</p>
+            <p class="stat-detail mb-0">All registered company workspaces</p>
+          </div>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-4">
+        <article class="card report-stat h-100">
+          <div class="card-body">
+            <p class="stat-label">Active companies</p>
+            <p class="stat-value">{{ stats.activeCompanyCount }}</p>
+            <p class="stat-detail mb-0">Active tenant workspaces</p>
+          </div>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-4">
+        <article class="card report-stat h-100">
+          <div class="card-body">
+            <p class="stat-label">Suspended companies</p>
+            <p class="stat-value">{{ stats.suspendedCompanyCount }}</p>
+            <p class="stat-detail mb-0">Suspended tenant workspaces</p>
+          </div>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-4">
+        <article class="card report-stat h-100">
+          <div class="card-body">
+            <p class="stat-label">Properties</p>
+            <p class="stat-value">{{ stats.propertyCount }}</p>
+            <p class="stat-detail mb-0">{{ stats.roomCount }} active rooms</p>
+          </div>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-4">
+        <article class="card report-stat h-100">
+          <div class="card-body">
+            <p class="stat-label">Guests</p>
+            <p class="stat-value">{{ stats.guestCount }}</p>
+            <p class="stat-detail mb-0">Guest profiles across the platform</p>
+          </div>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-4">
+        <article class="card report-stat h-100">
+          <div class="card-body">
+            <p class="stat-label">Bookings in range</p>
+            <p class="stat-value">{{ stats.bookingCount }}</p>
+            <p class="stat-detail mb-0">Filtered by check-in date</p>
+          </div>
+        </article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-4">
+        <article class="card report-stat h-100">
+          <div class="card-body">
+            <p class="stat-label">Current subscriptions</p>
+            <p class="stat-value">{{ stats.subscriptionCount }}</p>
+            <p class="stat-detail mb-0">Trialing, active, or past due</p>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-xl-6">
+        <section class="card report-card h-100">
+          <div class="card-body">
+            <h2 class="h5 mb-3">Bookings by status</h2>
+            @if (stats.bookingsByStatus.length === 0) {
+              <p class="text-body-secondary mb-0">No bookings found for this date range.</p>
+            } @else {
+              <ul class="list-group list-group-flush">
+                @for (item of stats.bookingsByStatus; track item.key) {
+                  <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>{{ item.key }}</span><strong>{{ item.count }}</strong>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </section>
+      </div>
+      <div class="col-12 col-xl-6">
+        <section class="card report-card h-100">
+          <div class="card-body">
+            <h2 class="h5 mb-3">Subscriptions by status</h2>
+            @if (stats.subscriptionsByStatus.length === 0) {
+              <p class="text-body-secondary mb-0">No subscriptions are configured.</p>
+            } @else {
+              <ul class="list-group list-group-flush">
+                @for (item of stats.subscriptionsByStatus; track item.key) {
+                  <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>{{ item.key }}</span><strong>{{ item.count }}</strong>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </section>
+      </div>
+    </div>
+  }
+</section>

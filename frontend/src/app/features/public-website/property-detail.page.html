@@ -1,0 +1,147 @@
+<main class="property-page">
+  <div class="container py-4">
+    <a class="back-link" [routerLink]="['/', tenantSlug()]">← Back to all properties</a>
+  </div>
+
+  @if (loading()) {
+    <p class="container page-state" role="status">Loading property…</p>
+  } @else if (errorMessage()) {
+    <section class="container page-state">
+      <h1>Property unavailable</h1>
+      <p>{{ errorMessage() }}</p>
+    </section>
+  } @else if (property(); as currentProperty) {
+    <section class="container property-heading">
+      @if (currentProperty.imageUrl) {
+        <img
+          class="property-hero-image"
+          [src]="currentProperty.imageUrl"
+          [alt]="currentProperty.imageAltText || currentProperty.name"
+        />
+      } @else {
+        <div class="property-hero-placeholder" aria-hidden="true"></div>
+      }
+      <div class="property-heading-copy">
+        <p class="eyebrow">Explore this property</p>
+        <h1>{{ currentProperty.name }}</h1>
+        @if (propertyAddress(currentProperty)) {
+          <p class="property-address">{{ propertyAddress(currentProperty) }}</p>
+        }
+        @if (website()?.content?.contactPhone; as phone) {
+          <a class="call-link" [href]="'tel:' + phone">Call {{ phone }} to reserve</a>
+        } @else if (website()?.content?.contactEmail; as email) {
+          <a class="call-link" [href]="'mailto:' + email">Contact the hotel to reserve</a>
+        }
+      </div>
+    </section>
+
+    <section class="container property-content">
+      <div class="section-title">
+        <p class="eyebrow">Stay your way</p>
+        <h2>Rooms & suites</h2>
+        <p>Choose your dates to see current availability and the total rate for your stay.</p>
+      </div>
+
+      <app-public-availability-search
+        #staySearch
+        [tenantSlug]="tenantSlug()"
+        [propertyId]="currentProperty.id"
+      />
+
+      @if (currentProperty.roomTypes.length === 0) {
+        <p class="empty-state">Room details will be available soon. Please contact the hotel.</p>
+      } @else {
+        <div class="row g-4 room-grid">
+          @for (room of currentProperty.roomTypes; track room.id) {
+            <div class="col-md-6 col-xl-4">
+              <article class="room-card">
+                @if (room.imageUrl) {
+                  <img
+                    class="room-card-image"
+                    [src]="room.imageUrl"
+                    [alt]="room.imageAltText || room.name"
+                    loading="lazy"
+                  />
+                } @else {
+                  <div class="room-card-placeholder" aria-hidden="true"></div>
+                }
+                <div class="room-card-body">
+                  <h3>{{ room.name }}</h3>
+                  <p class="occupancy">Up to {{ room.maxOccupancy }} guests</p>
+                  @if (room.description) {
+                    <p class="room-description">{{ room.description }}</p>
+                  }
+                  @if (staySearch.searched()) {
+                    @if (staySearch.optionsFor(room.id).length > 0) {
+                      <div class="room-rates" aria-label="Available stay rates">
+                        @for (option of staySearch.optionsFor(room.id); track option.ratePlanId) {
+                          <p>
+                            <span>{{ option.ratePlanName }}</span>
+                            <strong>{{ option.currency }} {{ option.totalAmount }}</strong>
+                            <small>
+                              Total for {{ staySearch.nights() }} night(s) ·
+                              {{ option.availableRooms }} room(s) available
+                            </small>
+                          </p>
+                        }
+                      </div>
+                    } @else {
+                      <p class="no-rate">No availability for these dates.</p>
+                    }
+                  } @else {
+                    <p class="rate-hint">Choose dates above to see rates.</p>
+                  }
+                  <a
+                    class="room-details-link"
+                    [routerLink]="[
+                      '/',
+                      tenantSlug(),
+                      'property',
+                      currentProperty.id,
+                      'room',
+                      room.id,
+                    ]"
+                  >
+                    View room details <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    @if (currentProperty.facilities.length > 0) {
+      <section class="property-facilities">
+        <div class="container">
+          <p class="eyebrow">At the property</p>
+          <h2>Facilities & services</h2>
+          <div class="row g-3">
+            @for (facility of currentProperty.facilities; track facility.name) {
+              <div class="col-sm-6 col-lg-4">
+                <article class="facility-card">
+                  <h3>{{ facility.name }}</h3>
+                  @if (facility.description) {
+                    <p>{{ facility.description }}</p>
+                  }
+                </article>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <section class="container offline-reservations">
+      <p class="eyebrow">Reservations</p>
+      <h2>Ready to make it a stay?</h2>
+      <p>Reservations are arranged directly with the hotel. Call us to confirm your dates.</p>
+      @if (website()?.content?.contactPhone; as phone) {
+        <a class="call-link" [href]="'tel:' + phone">Call {{ phone }}</a>
+      } @else if (website()?.content?.contactEmail; as email) {
+        <a class="call-link" [href]="'mailto:' + email">Email the hotel</a>
+      }
+    </section>
+  }
+</main>

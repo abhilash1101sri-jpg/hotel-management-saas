@@ -1,0 +1,57 @@
+<main class="workspace-page container py-5">
+  <header class="workspace-heading">
+    <p class="eyebrow">Your account</p>
+    <h1>Choose a company</h1>
+    <p>Open the workspace for the company you want to manage.</p>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="alert alert-danger" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="alert alert-info" role="status">Loading your company workspaces…</p>
+  } @else if (memberships().length > 0) {
+    <div class="row g-3 workspace-list">
+      @for (membership of memberships(); track membership.tenantId) {
+        <div class="col-12 col-md-6 col-xl-4">
+          <article class="workspace-card">
+            <div class="company-mark" aria-hidden="true">
+              {{ membership.companyName.charAt(0).toUpperCase() }}
+            </div>
+            <div class="company-details">
+              <h2>{{ membership.companyName }}</h2>
+              <p>{{ membership.tenantSlug }}</p>
+            </div>
+            <button
+              class="workspace-action"
+              type="button"
+              [disabled]="openingTenantId() !== null"
+              [attr.aria-busy]="openingTenantId() === membership.tenantId"
+              (click)="openWorkspace(membership)"
+            >
+              {{
+                openingTenantId() === membership.tenantId ? 'Opening workspace…' : 'Open company'
+              }}
+              <span aria-hidden="true">→</span>
+            </button>
+          </article>
+        </div>
+      }
+    </div>
+  } @else {
+    <section class="empty-workspaces">
+      <h2>No company workspaces yet</h2>
+      <p>Your account does not currently have an active company membership.</p>
+    </section>
+  }
+
+  @if (isPlatformAdmin()) {
+    <div class="platform-link">
+      <span>Platform owner?</span>
+      <button class="btn btn-link" type="button" (click)="openPlatformWorkspace()">
+        Open Super Admin workspace
+      </button>
+    </div>
+  }
+</main>

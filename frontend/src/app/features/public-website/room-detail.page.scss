@@ -1,0 +1,168 @@
+.room-page {
+  min-height: 100vh;
+  padding-bottom: 4rem;
+  background: #fbf9f4;
+  color: #263d35;
+}
+
+.back-link {
+  color: #4f665a;
+  font-size: 0.84rem;
+  text-decoration: none;
+}
+
+.room-detail {
+  padding-block: 1rem 3.5rem;
+}
+
+.room-hero-image,
+.room-hero-placeholder {
+  display: block;
+  width: 100%;
+  min-height: 22rem;
+  max-height: 42rem;
+  object-fit: cover;
+}
+
+.room-photo-thumbnails {
+  display: flex;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.3rem;
+}
+
+.room-photo-thumbnail {
+  flex: 0 0 5.5rem;
+  height: 4.25rem;
+  padding: 0;
+  border: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+}
+
+.room-photo-thumbnail.selected {
+  border-color: #947a4f;
+}
+
+.room-photo-thumbnail:focus-visible {
+  outline: 2px solid #31564a;
+  outline-offset: 2px;
+}
+
+.room-photo-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.room-hero-placeholder {
+  background: linear-gradient(135deg, #9eab9a, #e1d8c8 52%, #8a9b91);
+}
+
+.room-copy {
+  padding-top: clamp(0rem, 3vw, 2rem);
+}
+
+.eyebrow {
+  margin: 0 0 0.7rem;
+  color: #947a4f;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.room-copy h1,
+.room-facilities h2 {
+  margin-bottom: 0.7rem;
+  color: #263d35;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.room-location,
+.room-description,
+.offline-note {
+  color: #68716b;
+  line-height: 1.7;
+}
+
+.room-description {
+  margin-top: 1.5rem;
+}
+
+.room-facts {
+  margin-top: 1.5rem;
+  border-top: 1px solid #e3ded3;
+}
+
+.room-facts p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid #e3ded3;
+  font-size: 0.85rem;
+}
+
+.room-facts p span {
+  color: #68716b;
+}
+
+.call-link {
+  display: inline-flex;
+  margin-top: 1.3rem;
+  padding: 0.85rem 1.2rem;
+  background: #31564a;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.offline-note {
+  margin-top: 0.7rem;
+  font-size: 0.8rem;
+}
+
+.room-availability {
+  padding-bottom: 3.5rem;
+}
+
+.room-facilities {
+  padding-block: 3.5rem;
+  background: #f0ece4;
+}
+
+.room-facilities h2 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.facility-card {
+  height: 100%;
+  padding: 1.25rem;
+  border: 1px solid #ded7ca;
+}
+
+.facility-card h3 {
+  color: #31564a;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.facility-card p,
+.page-state {
+  color: #68716b;
+}
+
+.page-state {
+  padding-block: 3rem;
+}

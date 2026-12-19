@@ -1,0 +1,106 @@
+<section class="audit-logs-page container-fluid py-2 py-lg-4">
+  <header class="page-header mb-4">
+    <p class="eyebrow mb-2">Platform workspace</p>
+    <h1 class="page-title mb-2">Audit logs</h1>
+    <p class="intro mb-0">
+      Review security events and administrative activity across the platform.
+    </p>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="alert alert-danger" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <section class="card audit-card">
+    <div class="card-body">
+      <form [formGroup]="filters" (ngSubmit)="applyFilters()" class="row g-2 align-items-end mb-3">
+        <div class="col-12 col-md-5">
+          <label class="form-label" for="audit-action">Action</label>
+          <input
+            class="form-control"
+            id="audit-action"
+            formControlName="action"
+            maxlength="100"
+            placeholder="e.g. platform.company_status_changed"
+          />
+        </div>
+        <div class="col-12 col-md-5">
+          <label class="form-label" for="audit-user-id">Actor user ID</label>
+          <input
+            class="form-control"
+            id="audit-user-id"
+            formControlName="userId"
+            placeholder="UUID"
+          />
+        </div>
+        <div class="col-12 col-md-2">
+          <button class="btn btn-primary w-100" type="submit">Filter</button>
+        </div>
+      </form>
+
+      @if (loading()) {
+        <p role="status">Loading audit events…</p>
+      } @else if (events().length === 0) {
+        <p class="text-body-secondary mb-0">No audit events match the selected filters.</p>
+      } @else {
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <caption class="caption-top">
+              Showing
+              {{
+                total()
+              }}
+              matching audit events
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Occurred</th>
+                <th scope="col">Action</th>
+                <th scope="col">Actor</th>
+                <th scope="col">Request</th>
+                <th scope="col">Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (event of events(); track event.id) {
+                <tr>
+                  <td class="text-nowrap">{{ event.occurredAt | date: 'medium' }}</td>
+                  <th scope="row">{{ event.action }}</th>
+                  <td class="text-break">{{ event.userId ?? 'System' }}</td>
+                  <td class="text-break">{{ event.requestId ?? '—' }}</td>
+                  <td>
+                    <code>{{ formatDetails(event.details) }}</code>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <span class="small text-body-secondary">
+          {{ total() === 0 ? 0 : offset() + 1 }}–{{ offset() + events().length }} of {{ total() }}
+        </span>
+        <div class="btn-group" role="group" aria-label="Audit log pagination">
+          <button
+            class="btn btn-outline-secondary"
+            type="button"
+            [disabled]="loading() || offset() === 0"
+            (click)="previousPage()"
+          >
+            Previous
+          </button>
+          <button
+            class="btn btn-outline-secondary"
+            type="button"
+            [disabled]="loading() || offset() + readonlyLimit >= total()"
+            (click)="nextPage()"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>

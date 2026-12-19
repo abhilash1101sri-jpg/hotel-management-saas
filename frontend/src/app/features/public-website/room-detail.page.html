@@ -1,0 +1,115 @@
+<main class="room-page">
+  <div class="container py-4">
+    @if (property(); as currentProperty) {
+      <a class="back-link" [routerLink]="['/', tenantSlug(), 'property', currentProperty.id]">
+        ← Back to {{ currentProperty.name }}
+      </a>
+    } @else {
+      <a class="back-link" [routerLink]="['/', tenantSlug()]">← Back to hotel</a>
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="container page-state" role="status">Loading room details…</p>
+  } @else if (errorMessage()) {
+    <section class="container page-state">
+      <h1>Room unavailable</h1>
+      <p>{{ errorMessage() }}</p>
+    </section>
+  } @else if (property(); as currentProperty) {
+    @if (roomType(); as currentRoom) {
+      <section class="container room-detail">
+        <div class="row g-4 g-lg-5 align-items-start">
+          <div class="col-lg-7">
+            @if (selectedRoomImage(); as selectedImage) {
+              <img
+                class="room-hero-image"
+                [src]="selectedImage.url"
+                [alt]="selectedImage.altText"
+              />
+              @if (roomImages().length > 1) {
+                <div class="room-photo-thumbnails" role="group" aria-label="Room photos">
+                  @for (image of roomImages(); track image.url; let index = $index) {
+                    <button
+                      class="room-photo-thumbnail"
+                      type="button"
+                      [class.selected]="selectedImageIndex() === index"
+                      [attr.aria-label]="'View room photo ' + (index + 1)"
+                      [attr.aria-pressed]="selectedImageIndex() === index"
+                      (click)="selectRoomImage(index)"
+                    >
+                      <img [src]="image.url" [alt]="image.altText" loading="lazy" />
+                    </button>
+                  }
+                </div>
+              }
+            } @else {
+              <div class="room-hero-placeholder" aria-hidden="true"></div>
+            }
+          </div>
+          <div class="col-lg-5 room-copy">
+            <p class="eyebrow">{{ currentProperty.name }}</p>
+            <h1>{{ currentRoom.name }}</h1>
+            <p class="room-location">{{ propertyAddress(currentProperty) }}</p>
+            @if (currentRoom.description) {
+              <p class="room-description">{{ currentRoom.description }}</p>
+            }
+            <div class="room-facts">
+              <p>
+                <span>Guests</span><strong>Up to {{ currentRoom.maxOccupancy }}</strong>
+              </p>
+              <p>
+                <span>Base occupancy</span><strong>{{ currentRoom.baseOccupancy }}</strong>
+              </p>
+              <p>
+                <span>Rooms in this type</span><strong>{{ currentRoom.roomCount }}</strong>
+              </p>
+            </div>
+            @if (website()?.content?.contactPhone; as phone) {
+              <a class="call-link" [href]="'tel:' + phone">Call {{ phone }} to reserve</a>
+            } @else if (website()?.content?.contactEmail; as email) {
+              <a class="call-link" [href]="'mailto:' + email">Contact the hotel to reserve</a>
+            }
+            <p class="offline-note">
+              Reservations are completed by phone. Online payment is not available.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="container room-availability">
+        <app-public-availability-search
+          [tenantSlug]="tenantSlug()"
+          [propertyId]="currentProperty.id"
+          [roomTypeId]="currentRoom.id"
+        />
+      </section>
+
+      @if (currentProperty.facilities.length > 0) {
+        <section class="room-facilities">
+          <div class="container">
+            <p class="eyebrow">At {{ currentProperty.name }}</p>
+            <h2>Facilities & services</h2>
+            <div class="row g-3">
+              @for (facility of currentProperty.facilities; track facility.name) {
+                <div class="col-sm-6 col-lg-4">
+                  <article class="facility-card">
+                    <h3>{{ facility.name }}</h3>
+                    @if (facility.description) {
+                      <p>{{ facility.description }}</p>
+                    }
+                  </article>
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+      }
+    }
+  } @else {
+    <section class="container page-state">
+      <h1>Room unavailable</h1>
+      <p>This room is not available on the public website.</p>
+    </section>
+  }
+</main>

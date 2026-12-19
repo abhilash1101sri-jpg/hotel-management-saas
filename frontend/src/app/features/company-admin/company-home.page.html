@@ -1,0 +1,264 @@
+<section class="container-fluid company-page px-0">
+  <header class="page-heading d-flex flex-column flex-md-row justify-content-between gap-3">
+    <div>
+      <p class="eyebrow">Company workspace</p>
+      <h1 class="page-title">Team members</h1>
+      <p class="page-description">
+        Bring your hotel team together. Create staff accounts or invite an existing account to your
+        company.
+      </p>
+    </div>
+    <div class="member-count" aria-live="polite">
+      <span class="member-count-value">{{ loading() ? '—' : members().length }}</span>
+      <span class="member-count-label">{{ loading() ? 'loading team' : 'team members' }}</span>
+    </div>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="alert alert-danger feedback-alert" role="alert">{{ errorMessage() }}</p>
+  }
+  @if (successMessage()) {
+    <p class="alert alert-success feedback-alert" role="status">{{ successMessage() }}</p>
+  }
+
+  <div class="row g-4 account-panels">
+    <div class="col-12">
+      <section class="account-card create-card" aria-labelledby="create-staff-heading">
+        <div class="account-card-heading">
+          <span class="step-number" aria-hidden="true">01</span>
+          <div>
+            <h2 id="create-staff-heading">Create a staff account</h2>
+            <p>Add a new person to your hotel team.</p>
+          </div>
+        </div>
+        <p class="security-note" role="note">
+          Use an email address the staff member can access. They must change their temporary
+          password at first sign-in. Share the temporary password securely.
+        </p>
+        <form
+          class="row g-3 align-items-start"
+          [formGroup]="staffAccountForm"
+          (ngSubmit)="createStaffAccount()"
+        >
+          <div class="col-md-3">
+            <label class="form-label" for="staff-name">Staff name</label>
+            <input
+              id="staff-name"
+              class="form-control"
+              type="text"
+              formControlName="displayName"
+              autocomplete="name"
+              maxlength="200"
+              required
+              [class.is-invalid]="
+                staffAccountForm.controls.displayName.touched &&
+                staffAccountForm.controls.displayName.invalid
+              "
+            />
+            @if (
+              staffAccountForm.controls.displayName.touched &&
+              staffAccountForm.controls.displayName.hasError('required')
+            ) {
+              <div class="invalid-feedback d-block">Enter the staff member's name.</div>
+            }
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="staff-email">Email / sign-in ID</label>
+            <input
+              id="staff-email"
+              class="form-control"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              maxlength="320"
+              required
+              [class.is-invalid]="
+                staffAccountForm.controls.email.touched && staffAccountForm.controls.email.invalid
+              "
+            />
+            @if (
+              staffAccountForm.controls.email.touched &&
+              staffAccountForm.controls.email.hasError('required')
+            ) {
+              <div class="invalid-feedback d-block">Enter an email sign-in ID.</div>
+            } @else if (
+              staffAccountForm.controls.email.touched &&
+              staffAccountForm.controls.email.hasError('email')
+            ) {
+              <div class="invalid-feedback d-block">Enter a valid email address.</div>
+            }
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="staff-temporary-password">Temporary password</label>
+            <input
+              id="staff-temporary-password"
+              class="form-control"
+              type="password"
+              formControlName="temporaryPassword"
+              autocomplete="new-password"
+              minlength="12"
+              maxlength="1024"
+              required
+              [class.is-invalid]="
+                staffAccountForm.controls.temporaryPassword.touched &&
+                staffAccountForm.controls.temporaryPassword.invalid
+              "
+            />
+            <div class="form-text">Use at least 12 characters.</div>
+            @if (
+              staffAccountForm.controls.temporaryPassword.touched &&
+              staffAccountForm.controls.temporaryPassword.hasError('required')
+            ) {
+              <div class="invalid-feedback d-block">Enter a temporary password.</div>
+            } @else if (
+              staffAccountForm.controls.temporaryPassword.touched &&
+              staffAccountForm.controls.temporaryPassword.hasError('minlength')
+            ) {
+              <div class="invalid-feedback d-block">
+                The temporary password must contain at least 12 characters.
+              </div>
+            }
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="staff-role">Staff role</label>
+            <select id="staff-role" class="form-select" formControlName="roleCode">
+              @for (role of roleOptions; track role.code) {
+                <option [value]="role.code">{{ role.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-12 d-flex justify-content-end">
+            <button
+              class="btn btn-primary action-button"
+              type="submit"
+              [disabled]="creatingStaffAccount()"
+            >
+              {{ creatingStaffAccount() ? 'Creating account…' : 'Create staff account' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="col-12">
+      <section class="account-card invite-card" aria-labelledby="add-existing-staff-heading">
+        <div class="account-card-heading">
+          <span class="step-number" aria-hidden="true">02</span>
+          <div>
+            <h2 id="add-existing-staff-heading">Add an existing account</h2>
+            <p>Connect an active account to this company.</p>
+          </div>
+        </div>
+        <form class="row g-3 align-items-end" [formGroup]="memberForm" (ngSubmit)="addMember()">
+          <div class="col-md-6">
+            <label class="form-label" for="member-email">Account email</label>
+            <input
+              id="member-email"
+              class="form-control"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              maxlength="320"
+              required
+            />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="member-role">Staff role</label>
+            <select id="member-role" class="form-select" formControlName="roleCode">
+              @for (role of roleOptions; track role.code) {
+                <option [value]="role.code">{{ role.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-3 d-grid d-md-flex justify-content-md-end">
+            <button
+              class="btn btn-outline-primary action-button"
+              type="submit"
+              [disabled]="addingMember()"
+            >
+              {{ addingMember() ? 'Adding member…' : 'Add existing account' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <section class="team-card" aria-labelledby="team-list-heading">
+    <div class="team-card-heading">
+      <div>
+        <p class="eyebrow">Your people</p>
+        <h2 id="team-list-heading">Company team</h2>
+      </div>
+      @if (!loading()) {
+        <span class="team-total">{{ members().length }} members</span>
+      }
+    </div>
+    @if (loading()) {
+      <p class="loading-state" aria-live="polite">Loading team members…</p>
+    } @else if (membersLoadFailed()) {
+      <div class="empty-state">
+        <h3>Team list unavailable</h3>
+        <p>Refresh the page to try loading your company team again.</p>
+      </div>
+    } @else if (members().length === 0) {
+      <div class="empty-state">
+        <h3>Your team list is empty</h3>
+        <p>Create a staff account or add an existing account to get started.</p>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table align-middle team-table">
+          <caption>
+            Active and pending members in this company
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Role</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (member of members(); track member.membershipId) {
+              <tr>
+                <td class="member-name">{{ member.displayName }}</td>
+                <td>{{ member.email }}</td>
+                <td>
+                  @if (member.roleCode === 'tenant_owner') {
+                    <span>{{ roleLabel(member.roleCode) }}</span>
+                  } @else {
+                    <label class="visually-hidden" [for]="'role-' + member.userId">
+                      Role for {{ member.displayName }}
+                    </label>
+                    <select
+                      class="form-select form-select-sm"
+                      [id]="'role-' + member.userId"
+                      [value]="member.roleCode ?? 'tenant_staff'"
+                      [disabled]="updatingRoleUserId() !== null || member.status !== 'active'"
+                      (change)="updateMemberRole(member, $event)"
+                    >
+                      @for (role of roleOptions; track role.code) {
+                        <option [value]="role.code">{{ role.label }}</option>
+                      }
+                    </select>
+                  }
+                </td>
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.status-active]="member.status === 'active'"
+                    [class.status-pending]="member.status !== 'active'"
+                  >
+                    {{ member.status }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

@@ -1,0 +1,259 @@
+:host {
+  z-index: 2;
+  display: block;
+  flex: 0 0 250px;
+}
+
+.navigation {
+  position: sticky;
+  top: 0;
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  padding: 1.5rem 1rem 1rem;
+  border-right: 1px solid #334155;
+  background: #1e293b;
+  color: #fff;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 0.45rem 1.6rem;
+}
+
+.brand-mark {
+  display: grid;
+  width: 2.65rem;
+  height: 2.65rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: #2563eb;
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.brand-copy {
+  display: grid;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.brand-name {
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.brand-caption {
+  color: #cbd5e1;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+}
+
+.navigation-heading {
+  margin-bottom: 0.6rem;
+  padding: 0.9rem 0.7rem 0.65rem;
+  border-top: 1px solid #334155;
+}
+
+.workspace-label {
+  margin: 0 0 0.35rem;
+  color: #94a3b8;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.workspace-title {
+  margin: 0;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+nav {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 0.3rem;
+}
+
+.navigation-link {
+  display: flex;
+  min-height: 2.7rem;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  color: #cbd5e1;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.navigation-icon {
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+  place-items: center;
+}
+
+.navigation-icon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.navigation-link:hover {
+  background: #334155;
+  color: #fff;
+}
+
+.navigation-link.active {
+  background: #2563eb;
+  color: #fff;
+  font-weight: 600;
+}
+
+.navigation-footer {
+  padding-top: 0.85rem;
+  border-top: 1px solid #334155;
+}
+
+.logout-error {
+  margin: 0 0 0.75rem;
+  padding: 0.7rem;
+  border: 1px solid #b91c1c;
+  border-radius: 0.5rem;
+  background: #7f1d1d;
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+.logout-button {
+  display: flex;
+  width: 100%;
+  min-height: 2.7rem;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+.logout-button:hover:not(:disabled),
+.logout-button:focus-visible {
+  background: #334155;
+  color: #fff;
+}
+
+.logout-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.logout-icon {
+  position: relative;
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  border: 1.5px solid currentColor;
+  border-right: 0;
+  border-radius: 0.2rem 0 0 0.2rem;
+}
+
+.logout-icon::after {
+  position: absolute;
+  top: 0.39rem;
+  left: 0.28rem;
+  width: 0.7rem;
+  height: 1.5px;
+  background: currentColor;
+  content: '';
+}
+
+.logout-icon::before {
+  position: absolute;
+  top: 0.2rem;
+  right: -0.1rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  transform: rotate(45deg);
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  content: '';
+}
+
+@media (max-width: 61.99rem) {
+  :host {
+    flex-basis: auto;
+  }
+
+  .navigation {
+    position: static;
+    min-height: 0;
+    padding: 0.85rem 1rem 0.6rem;
+    border-right: 0;
+    border-bottom: 1px solid #334155;
+  }
+
+  .brand {
+    padding-bottom: 0.75rem;
+  }
+
+  .navigation-heading {
+    display: none;
+  }
+
+  nav {
+    display: flex;
+    flex: 0 0 auto;
+    overflow-x: auto;
+    margin-inline: -1rem;
+    padding: 0 1rem 0.55rem;
+    overscroll-behavior-x: contain;
+    scrollbar-color: #64748b transparent;
+    scrollbar-width: thin;
+  }
+
+  .navigation-link {
+    min-height: 2.5rem;
+    flex: 0 0 auto;
+    padding: 0.5rem 0.7rem;
+  }
+
+  .navigation-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 0.5rem;
+  }
+
+  .logout-button {
+    width: auto;
+    min-height: 2.35rem;
+    padding-right: 0.7rem;
+    padding-left: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navigation-link {
+    transition: none;
+  }
+}

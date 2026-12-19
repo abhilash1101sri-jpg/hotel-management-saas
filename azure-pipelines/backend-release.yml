@@ -1,0 +1,170 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+      - release/*
+      - hotfix/*
+  paths:
+    include:
+      - backend/**
+      - azure-pipelines/backend-release.yml
+      - azure-pipelines/templates/**
+
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Build
+    displayName: Validate and package FastAPI once
+    jobs:
+      - job: BuildBackend
+        steps:
+          - checkout: self
+
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: 3.12.x
+              architecture: x64
+            displayName: Use Python 3.12
+
+          - script: python -m pip install --disable-pip-version-check uv==0.11.16
+            displayName: Install pinned uv
+
+          - script: uv sync --locked --extra dev --no-editable
+            workingDirectory: backend
+            displayName: Install locked backend dependencies
+
+          - script: uv run --locked ruff check .
+            workingDirectory: backend
+            displayName: Lint backend
+
+          - bash: bash scripts/prepare_postgres_ci.sh
+            workingDirectory: backend
+            displayName: Provision isolated PostgreSQL test roles
+
+          - script: uv run --locked alembic upgrade head
+            workingDirectory: backend
+            displayName: Apply database migrations to test database
+            env:
+              MIGRATION_DATABASE_URL: $(MIGRATION_DATABASE_URL)
+
+          - script: uv run --locked pytest --junitxml="$(Common.TestResultsDirectory)/backend-junit.xml"
+            workingDirectory: backend
+            displayName: Run backend tests
+            env:
+              TEST_DATABASE_ADMIN_URL: $(TEST_DATABASE_ADMIN_URL)
+              TEST_DATABASE_RUNTIME_URL: $(TEST_DATABASE_RUNTIME_URL)
+
+          - task: PublishTestResults@2
+            displayName: Publish backend test results
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              searchFolder: $(Common.TestResultsDirectory)
+              testResultsFiles: backend-junit.xml
+              failTaskOnFailedTests: true
+              testRunTitle: FastAPI release tests
+
+          - script: uv run --locked pip-audit --local
+            workingDirectory: backend
+            displayName: Audit backend dependencies
+            env:
+              PIPAPI_PYTHON_LOCATION: $(Build.SourcesDirectory)/backend/.venv/bin/python
+
+          - script: >
+              uv export --locked --no-dev --no-emit-project --format requirements.txt
+              --output-file "$(Build.ArtifactStagingDirectory)/backend-requirements.txt"
+            workingDirectory: backend
+            displayName: Export locked production dependencies
+
+          - bash: |
+              set -euo pipefail
+              mkdir -p "$(Build.ArtifactStagingDirectory)/backend-package/.python_packages/lib/site-packages"
+              python -m pip install --disable-pip-version-check --no-compile \
+                --target "$(Build.ArtifactStagingDirectory)/backend-package/.python_packages/lib/site-packages" \
+                -r "$(Build.ArtifactStagingDirectory)/backend-requirements.txt"
+            displayName: Package runtime dependencies for Linux App Service
+
+          - task: CopyFiles@2
+            displayName: Stage backend application and migrations
+            inputs:
+              SourceFolder: backend
+              Contents: |
+                **
+                !.env
+                !**/.env
+                !.venv/**
+                !**/.venv/**
+                !build/**
+                !**/build/**
+                !.pytest_cache/**
+                !**/.pytest_cache/**
+                !.ruff_cache/**
+                !**/.ruff_cache/**
+                !__pycache__/**
+                !**/__pycache__/**
+                !**/*.pyc
+              TargetFolder: $(Build.ArtifactStagingDirectory)/backend-package
+
+          - task: ArchiveFiles@2
+            displayName: Create immutable FastAPI ZIP
+            inputs:
+              rootFolderOrFile: $(Build.ArtifactStagingDirectory)/backend-package
+              includeRootFolder: false
+              archiveType: zip
+              archiveFile: $(Build.ArtifactStagingDirectory)/fastapi-backend.zip
+              replaceExistingArchive: false
+
+          - task: PublishPipelineArtifact@1
+            displayName: Publish immutable FastAPI artifact
+            inputs:
+              targetPath: $(Build.ArtifactStagingDirectory)/fastapi-backend.zip
+              artifact: fastapi-backend
+              publishLocation: pipeline
+
+  - template: templates/appservice-deploy-stages.yml
+    parameters:
+      artifactName: fastapi-backend
+      packageName: fastapi-backend.zip
+      appType: webAppLinux
+      startupCommand: python -m uvicorn hotel_management.main:app --app-dir src --host 0.0.0.0 --port 8000
+      smokeType: api
+      environments:
+        - id: Dev
+          name: Dev
+          dependsOn: Build
+          condition: "and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'), startsWith(variables['Build.SourceBranch'], 'refs/heads/release/'), startsWith(variables['Build.SourceBranch'], 'refs/heads/hotfix/')))"
+          appName: hotel-saas-api-dev
+          appUrl: https://hotel-saas-api-dev.azurewebsites.net
+          frontendUrl: https://hotel-saas-frontend-dev.azurewebsites.net
+        - id: QA
+          name: QA
+          dependsOn: DeployDev
+          condition: "and(succeeded(), or(startsWith(variables['Build.SourceBranch'], 'refs/heads/release/'), startsWith(variables['Build.SourceBranch'], 'refs/heads/hotfix/')))"
+          appName: hotel-saas-api-qa
+          appUrl: https://hotel-saas-api-qa.azurewebsites.net
+          frontendUrl: https://hotel-saas-frontend-qa.azurewebsites.net
+        - id: UAT
+          name: UAT
+          dependsOn: DeployQA
+          condition: "and(succeeded(), or(startsWith(variables['Build.SourceBranch'], 'refs/heads/release/'), startsWith(variables['Build.SourceBranch'], 'refs/heads/hotfix/')))"
+          appName: hotel-saas-api-uat
+          appUrl: https://hotel-saas-api-uat.azurewebsites.net
+          frontendUrl: https://hotel-saas-frontend-uat.azurewebsites.net
+        - id: Preprod
+          name: Preprod
+          dependsOn: DeployUAT
+          condition: "and(succeeded(), or(startsWith(variables['Build.SourceBranch'], 'refs/heads/release/'), startsWith(variables['Build.SourceBranch'], 'refs/heads/hotfix/')))"
+          appName: hotel-saas-api-preprod
+          appUrl: https://hotel-saas-api-preprod.azurewebsites.net
+          frontendUrl: https://hotel-saas-frontend-preprod.azurewebsites.net
+        - id: Production
+          name: Production
+          dependsOn: DeployPreprod
+          condition: "and(succeeded(), or(startsWith(variables['Build.SourceBranch'], 'refs/heads/release/'), startsWith(variables['Build.SourceBranch'], 'refs/heads/hotfix/')))"
+          appName: hotel-saas-api-prod
+          appUrl: https://hotel-saas-api-prod.azurewebsites.net
+          frontendUrl: https://hotel-saas-frontend-prod.azurewebsites.net

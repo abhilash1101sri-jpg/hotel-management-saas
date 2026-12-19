@@ -1,0 +1,39 @@
+{
+  "name": "hotel-management-frontend",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "lint": "prettier --check \"src/app/{app.ts,app.config.ts,app.routes.ts,app.spec.ts}\" \"src/app/core/**/*.ts\" \"src/app/features/**/*.ts\" \"src/app/layouts/**/*.ts\" \"src/app/shared/**/*.ts\" \"src/app/**/*.html\" \"src/app/**/*.scss\" \"src/styles.css\" public/runtime-config.js server.mjs server.spec.mjs",
+    "test:server": "node --test server.spec.mjs"
+  },
+  "private": true,
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
+  },
+  "dependencies": {
+    "@angular/common": "^21.2.0",
+    "@angular/compiler": "^21.2.0",
+    "@angular/core": "^21.2.0",
+    "@angular/forms": "^21.2.0",
+    "@angular/platform-browser": "^21.2.0",
+    "@angular/router": "^21.2.0",
+    "@fontsource-variable/inter": "^5.3.2",
+    "bootstrap": "^5.3.9",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^21.2.31",
+    "@angular/cli": "^21.2.31",
+    "@angular/compiler-cli": "^21.2.0",
+    "jsdom": "^28.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~5.9.2",
+    "vitest": "^4.0.8"
+  }
+}

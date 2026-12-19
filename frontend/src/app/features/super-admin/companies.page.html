@@ -1,0 +1,202 @@
+<section class="companies-page container-fluid py-2 py-lg-4">
+  <header class="page-header mb-4">
+    <p class="eyebrow mb-2">Platform workspace</p>
+    <h1 class="page-title mb-2">Companies</h1>
+    <p class="intro mb-0">Review tenant companies and manage their platform access.</p>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="alert alert-danger" role="alert">{{ errorMessage() }}</p>
+  }
+  @if (successMessage()) {
+    <p class="alert alert-success" role="status">{{ successMessage() }}</p>
+  }
+
+  <form class="card filter-card mb-3" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-6 col-xl-5">
+          <label class="form-label" for="company-search">Search companies</label>
+          <input
+            class="form-control"
+            id="company-search"
+            formControlName="search"
+            maxlength="100"
+            placeholder="Company name or tenant slug"
+          />
+        </div>
+        <div class="col-12 col-md-4 col-xl-3">
+          <label class="form-label" for="company-status">Tenant status</label>
+          <select class="form-select" id="company-status" formControlName="status">
+            <option value="all">All statuses</option>
+            <option value="active">Active</option>
+            <option value="suspended">Suspended</option>
+            <option value="closed">Closed</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-2">
+          <button class="btn btn-primary w-100" type="submit">Apply filters</button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <div class="row g-3">
+    <div class="col-12 col-xl-8">
+      <div class="card h-100">
+        <div class="card-body">
+          @if (loading()) {
+            <p class="mb-0" role="status">Loading companies…</p>
+          } @else if (companies().length === 0) {
+            <div class="empty-state">
+              <h2 class="h5">No companies found</h2>
+              <p class="mb-0">Adjust the filters or register a tenant to get started.</p>
+            </div>
+          } @else {
+            <div class="table-responsive">
+              <table class="table align-middle">
+                <caption class="caption-top">
+                  Showing
+                  {{
+                    firstVisibleRow
+                  }}–{{
+                    lastVisibleRow
+                  }}
+                  of
+                  {{
+                    total()
+                  }}
+                  companies
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Company</th>
+                    <th scope="col">Tenant</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (company of companies(); track company.tenantId) {
+                    <tr>
+                      <td>
+                        <span class="company-name">{{ company.displayName }}</span>
+                        <span class="d-block text-body-secondary small">{{
+                          company.legalName
+                        }}</span>
+                      </td>
+                      <td>{{ company.tenantSlug }}</td>
+                      <td>
+                        <span
+                          class="badge"
+                          [class.text-bg-success]="company.tenantStatus === 'active'"
+                          [class.text-bg-warning]="company.tenantStatus === 'suspended'"
+                          [class.text-bg-secondary]="company.tenantStatus === 'closed'"
+                        >
+                          {{ company.tenantStatus }}
+                        </span>
+                      </td>
+                      <td class="text-end">
+                        <button
+                          class="btn btn-sm btn-outline-primary"
+                          type="button"
+                          (click)="selectCompany(company)"
+                        >
+                          View details
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <nav
+              class="d-flex align-items-center justify-content-between"
+              aria-label="Company pages"
+            >
+              <button
+                class="btn btn-outline-secondary"
+                type="button"
+                [disabled]="!canGoPrevious || loading()"
+                (click)="previousPage()"
+              >
+                Previous
+              </button>
+              <span class="small text-body-secondary">
+                {{ firstVisibleRow }}–{{ lastVisibleRow }} of {{ total() }}
+              </span>
+              <button
+                class="btn btn-outline-secondary"
+                type="button"
+                [disabled]="!canGoNext || loading()"
+                (click)="nextPage()"
+              >
+                Next
+              </button>
+            </nav>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+      <aside class="card details-card" aria-labelledby="company-details-title">
+        <div class="card-body">
+          <h2 class="h5 mb-3" id="company-details-title">Company details</h2>
+          @if (detailsLoading()) {
+            <p role="status">Loading company details…</p>
+          } @else if (selectedCompany(); as company) {
+            <dl class="details-list">
+              <dt>Company</dt>
+              <dd>{{ company.displayName }}</dd>
+              <dt>Legal name</dt>
+              <dd>{{ company.legalName }}</dd>
+              <dt>Tenant slug</dt>
+              <dd>{{ company.tenantSlug }}</dd>
+              <dt>Tenant status</dt>
+              <dd>{{ company.tenantStatus }}</dd>
+              <dt>Company profile</dt>
+              <dd>{{ company.companyStatus }}</dd>
+              <dt>Created</dt>
+              <dd>{{ company.createdAt | date: 'mediumDate' }}</dd>
+            </dl>
+
+            @if (company.tenantStatus !== 'closed') {
+              <form [formGroup]="actionForm" (ngSubmit)="changeStatus()">
+                <label class="form-label" for="status-reason">Administrative access reason</label>
+                <textarea
+                  class="form-control reason-field"
+                  id="status-reason"
+                  formControlName="reason"
+                  minlength="8"
+                  maxlength="500"
+                  required
+                ></textarea>
+                <button
+                  class="btn w-100 mt-3"
+                  [class.btn-danger]="company.tenantStatus === 'active'"
+                  [class.btn-success]="company.tenantStatus === 'suspended'"
+                  type="submit"
+                  [disabled]="updatingStatus()"
+                >
+                  {{
+                    updatingStatus()
+                      ? 'Updating…'
+                      : company.tenantStatus === 'active'
+                        ? 'Suspend company'
+                        : 'Activate company'
+                  }}
+                </button>
+              </form>
+            } @else {
+              <p class="text-body-secondary mb-0">Closed tenants cannot be reactivated.</p>
+            }
+          } @else {
+            <p class="text-body-secondary mb-0">Select a company to review its details.</p>
+          }
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

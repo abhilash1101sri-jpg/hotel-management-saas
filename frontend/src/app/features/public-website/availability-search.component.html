@@ -1,0 +1,75 @@
+<section class="availability-panel" aria-labelledby="availability-heading">
+  <div class="availability-heading">
+    <div>
+      <p class="eyebrow">Plan your stay</p>
+      <h2 id="availability-heading">Check dates and rates</h2>
+    </div>
+    <p>Rates and availability are confirmed for your selected dates.</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="search()">
+    <div class="row g-3 align-items-end">
+      <div class="col-6 col-lg-3">
+        <label for="stay-check-in">Check-in</label>
+        <input id="stay-check-in" type="date" [min]="minDate" formControlName="checkIn" required />
+      </div>
+      <div class="col-6 col-lg-3">
+        <label for="stay-check-out">Check-out</label>
+        <input
+          id="stay-check-out"
+          type="date"
+          [min]="form.controls.checkIn.value"
+          formControlName="checkOut"
+          required
+        />
+      </div>
+      <div class="col-6 col-lg-2">
+        <label for="stay-adults">Adults</label>
+        <input id="stay-adults" type="number" min="1" max="100" formControlName="adults" required />
+      </div>
+      <div class="col-6 col-lg-2">
+        <label for="stay-children">Children</label>
+        <input
+          id="stay-children"
+          type="number"
+          min="0"
+          max="100"
+          formControlName="children"
+          required
+        />
+      </div>
+      <div class="col-12 col-lg-2">
+        <button type="submit" [disabled]="searching()">
+          {{ searching() ? 'Checking…' : 'Check rates' }}
+        </button>
+      </div>
+    </div>
+  </form>
+
+  @if (errorMessage()) {
+    <p class="search-error" role="alert">{{ errorMessage() }}</p>
+  } @else if (searched() && !options().length) {
+    <p class="search-result" role="status">
+      No rooms are available for these dates and guests. Please try different dates or call the
+      hotel.
+    </p>
+  } @else if (searched()) {
+    <p class="search-result" role="status">
+      Rates found for {{ nights() }} night(s). Call the hotel to make an offline reservation.
+    </p>
+  }
+  @if (roomTypeId() && searched() && options().length > 0) {
+    <div class="rate-list" aria-label="Available rates">
+      @for (option of options(); track option.ratePlanId) {
+        <article class="rate-option">
+          <div>
+            <h3>{{ option.ratePlanName }}</h3>
+            <p>{{ option.availableRooms }} room(s) available</p>
+          </div>
+          <strong>{{ option.currency }} {{ option.totalAmount }}</strong>
+          <small>Total for {{ nights() }} night(s), including applicable taxes.</small>
+        </article>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,423 @@
+<section class="container-fluid website-builder">
+  <header class="page-heading">
+    <div>
+      <p class="text-uppercase text-secondary fw-semibold small mb-1">Company workspace</p>
+      <h1 class="h2">Public website</h1>
+      <p class="text-secondary mb-0">
+        Edit one public website for all of your company's properties.
+      </p>
+    </div>
+    @if (publicWebsiteUrl(); as url) {
+      <a class="btn btn-outline-primary" [href]="url" target="_blank" rel="noopener noreferrer">
+        Open public website
+      </a>
+    }
+  </header>
+
+  @if (errorMessage()) {
+    <p class="alert alert-danger" role="alert">{{ errorMessage() }}</p>
+  }
+  @if (successMessage()) {
+    <p class="alert alert-success" role="status">{{ successMessage() }}</p>
+  }
+  @if (loading()) {
+    <p role="status">Loading website builder…</p>
+  } @else if (editor(); as currentEditor) {
+    @if (currentEditor.templates.length === 0) {
+      <p class="alert alert-warning">
+        No supported website templates are available. Ask a platform administrator to activate one.
+      </p>
+    } @else {
+      <div class="builder-layout">
+        <div class="editor-column">
+          <section class="editor-card">
+            <h2 class="h5">Template</h2>
+            <label class="form-label" for="website-template">Choose a website template</label>
+            <select
+              id="website-template"
+              class="form-select"
+              [value]="selectedTemplateId()"
+              (change)="selectTemplate($event)"
+            >
+              @for (template of currentEditor.templates; track template.id) {
+                <option [value]="template.id">{{ template.name }} · v{{ template.version }}</option>
+              }
+            </select>
+            @if (selectedTemplate(); as template) {
+              <p class="form-text mb-0">
+                Sections: {{ template.templateSchema.sections.join(', ') }}. This template uses a
+                validated content schema.
+              </p>
+            }
+          </section>
+
+          <form class="editor-card" [formGroup]="form" (ngSubmit)="saveDraft()">
+            <h2 class="h5">Homepage and about</h2>
+            <label class="form-label" for="hero-title">Hero title</label>
+            <input
+              id="hero-title"
+              class="form-control"
+              formControlName="heroTitle"
+              maxlength="120"
+            />
+            @if (form.controls.heroTitle.touched && form.controls.heroTitle.invalid) {
+              <p class="field-error">Enter a title of 120 characters or fewer.</p>
+            }
+
+            <label class="form-label" for="hero-subtitle">Hero subtitle</label>
+            <textarea
+              id="hero-subtitle"
+              class="form-control"
+              formControlName="heroSubtitle"
+              rows="2"
+              maxlength="240"
+            ></textarea>
+
+            <label class="form-label" for="about-html">About your company</label>
+            <textarea
+              id="about-html"
+              class="form-control"
+              formControlName="aboutHtml"
+              rows="6"
+              maxlength="12000"
+              aria-describedby="about-help"
+            ></textarea>
+            <p id="about-help" class="form-text">
+              Basic formatting is supported. Scripts and unsafe markup are removed when saved.
+            </p>
+          </form>
+
+          <section class="editor-card">
+            <h2 class="h5">Brand images</h2>
+            <div class="image-control">
+              <div>
+                <label class="form-label" for="logo-upload">Company logo</label>
+                @if (assetUrl(editor()?.website?.draftContent?.logoAssetId ?? null); as logoUrl) {
+                  <img
+                    class="image-thumbnail logo-thumbnail"
+                    [src]="logoUrl"
+                    alt="Company logo preview"
+                  />
+                  <button
+                    class="btn btn-sm btn-link text-danger"
+                    type="button"
+                    (click)="removeImage('logo')"
+                  >
+                    Remove logo
+                  </button>
+                }
+              </div>
+              <input
+                id="logo-upload"
+                class="form-control"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                [disabled]="!editor()?.website || uploadInProgress() !== null"
+                (change)="upload('logo', $event)"
+              />
+            </div>
+            <div class="image-control">
+              <div>
+                <label class="form-label" for="banner-upload">Homepage banner</label>
+                @if (
+                  assetUrl(editor()?.website?.draftContent?.bannerAssetId ?? null);
+                  as bannerUrl
+                ) {
+                  <img
+                    class="image-thumbnail banner-thumbnail"
+                    [src]="bannerUrl"
+                    alt="Homepage banner preview"
+                  />
+                  <button
+                    class="btn btn-sm btn-link text-danger"
+                    type="button"
+                    (click)="removeImage('banner')"
+                  >
+                    Remove banner
+                  </button>
+                }
+              </div>
+              <input
+                id="banner-upload"
+                class="form-control"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                [disabled]="!editor()?.website || uploadInProgress() !== null"
+                (change)="upload('banner', $event)"
+              />
+            </div>
+            <p class="form-text">PNG, JPEG or WebP; maximum 10 MB per image.</p>
+          </section>
+
+          <section class="editor-card">
+            <h2 class="h5">Gallery</h2>
+            <label class="form-label" for="gallery-upload">Add gallery image</label>
+            <input
+              id="gallery-upload"
+              class="form-control"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              multiple
+              [disabled]="
+                !editor()?.website || uploadInProgress() !== null || gallery().length >= 20
+              "
+              (change)="uploadGalleryImages($event)"
+            />
+            <p class="form-text">Select multiple images at once. Up to 20 gallery images.</p>
+            @if (gallery().length === 0) {
+              <p class="form-text">No gallery images have been added.</p>
+            } @else {
+              <div class="gallery-editor">
+                @for (image of gallery(); track image.assetId; let index = $index) {
+                  <div class="gallery-item">
+                    @if (assetUrl(image.assetId); as url) {
+                      <img class="image-thumbnail" [src]="url" [alt]="image.altText" />
+                    }
+                    <label class="visually-hidden" [for]="'gallery-alt-' + index">
+                      Alternative text for gallery image {{ index + 1 }}
+                    </label>
+                    <input
+                      class="form-control form-control-sm"
+                      [id]="'gallery-alt-' + index"
+                      [value]="image.altText"
+                      maxlength="250"
+                      (input)="updateGalleryAlt(index, $event)"
+                    />
+                    <button
+                      class="btn btn-sm btn-outline-danger"
+                      type="button"
+                      (click)="removeGalleryImage(index)"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </section>
+
+          <section class="editor-card">
+            <h2 class="h5">Property and room photos</h2>
+            <p class="form-text">
+              Choose property photos from the gallery and upload room photos directly to each room
+              type.
+            </p>
+            @if (currentEditor.properties.length === 0) {
+              <p class="form-text mb-0">Add a property before assigning property photos.</p>
+            } @else {
+              @for (property of currentEditor.properties; track property.id) {
+                <div class="featured-image-group">
+                  <label class="form-label" [for]="'property-image-' + property.id">
+                    {{ property.name }} photo
+                  </label>
+                  <select
+                    class="form-select"
+                    [id]="'property-image-' + property.id"
+                    [value]="propertyImageAssetId(property.id)"
+                    (change)="setPropertyImage(property.id, $event)"
+                  >
+                    <option value="">No featured photo</option>
+                    @for (image of gallery(); track image.assetId) {
+                      <option [value]="image.assetId">{{ image.altText }}</option>
+                    }
+                  </select>
+                  @if (gallery().length === 0) {
+                    <p class="form-text mb-0">Add a gallery image to feature this property.</p>
+                  } @else {
+                    @for (image of gallery(); track image.assetId) {
+                      @if (image.assetId === propertyImageAssetId(property.id)) {
+                        @if (assetUrl(image.assetId); as url) {
+                          <img class="image-thumbnail" [src]="url" [alt]="image.altText" />
+                        }
+                      }
+                    }
+                  }
+                  @for (roomType of property.roomTypes; track roomType.id) {
+                    <div class="room-photo-group">
+                      <label class="form-label" [for]="'room-images-' + roomType.id">
+                        {{ roomType.name }} photos
+                      </label>
+                      <input
+                        class="form-control"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        multiple
+                        [id]="'room-images-' + roomType.id"
+                        [disabled]="!editor()?.website || uploadInProgress() !== null"
+                        (change)="uploadRoomImages(property.id, roomType.id, $event)"
+                      />
+                      <p class="form-text mb-0">
+                        Select multiple images; the first photo is used as the room card cover.
+                      </p>
+                      @if (roomImagesFor(property.id, roomType.id).length > 0) {
+                        <div class="room-photo-editor">
+                          @for (
+                            image of roomImagesFor(property.id, roomType.id);
+                            track image.assetId;
+                            let index = $index
+                          ) {
+                            <div class="room-photo-item">
+                              @if (assetUrl(image.assetId); as url) {
+                                <img class="image-thumbnail" [src]="url" [alt]="image.altText" />
+                              }
+                              <label
+                                class="visually-hidden"
+                                [for]="'room-image-alt-' + roomType.id + '-' + index"
+                              >
+                                Alternative text for {{ roomType.name }} photo {{ index + 1 }}
+                              </label>
+                              <input
+                                class="form-control form-control-sm"
+                                [id]="'room-image-alt-' + roomType.id + '-' + index"
+                                [value]="image.altText"
+                                maxlength="250"
+                                (input)="
+                                  updateRoomImageAlt(
+                                    property.id,
+                                    roomType.id,
+                                    image.assetId,
+                                    $event
+                                  )
+                                "
+                              />
+                              <button
+                                class="btn btn-sm btn-outline-danger"
+                                type="button"
+                                (click)="removeRoomImage(property.id, roomType.id, image.assetId)"
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          }
+                        </div>
+                      } @else {
+                        <p class="form-text mb-0">No room photos have been uploaded.</p>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            }
+          </section>
+
+          <section class="editor-card" [formGroup]="form">
+            <h2 class="h5">Contact information</h2>
+            <label class="form-label" for="contact-email">Public email</label>
+            <input
+              id="contact-email"
+              class="form-control"
+              type="email"
+              formControlName="contactEmail"
+              maxlength="320"
+            />
+            <label class="form-label" for="contact-phone">Public phone</label>
+            <input
+              id="contact-phone"
+              class="form-control"
+              type="tel"
+              formControlName="contactPhone"
+              maxlength="40"
+            />
+            <label class="form-label" for="contact-address">Contact address</label>
+            <textarea
+              id="contact-address"
+              class="form-control"
+              formControlName="contactAddress"
+              rows="2"
+              maxlength="500"
+            ></textarea>
+          </section>
+
+          <div class="action-row">
+            <button
+              class="btn btn-outline-primary"
+              type="button"
+              [disabled]="saving()"
+              (click)="saveDraft()"
+            >
+              {{ saving() ? 'Saving…' : 'Save draft' }}
+            </button>
+            <button class="btn btn-primary" type="button" [disabled]="saving()" (click)="publish()">
+              {{ saving() ? 'Publishing…' : 'Save and publish' }}
+            </button>
+          </div>
+
+          <section class="editor-card version-history">
+            <h2 class="h5">Version history</h2>
+            @if (!editor()?.website?.versions?.length) {
+              <p class="text-secondary mb-0">
+                Saved drafts and published versions will appear here.
+              </p>
+            } @else {
+              <ol class="version-list">
+                @for (version of editor()?.website?.versions ?? []; track version.id) {
+                  <li>
+                    <div>
+                      <strong>Version {{ version.versionNumber }}</strong>
+                      <span class="badge text-bg-light ms-2">{{ version.status }}</span>
+                      <small class="d-block text-secondary">{{
+                        version.createdAt | date: 'medium'
+                      }}</small>
+                    </div>
+                    <button
+                      class="btn btn-sm btn-outline-secondary"
+                      type="button"
+                      [disabled]="saving() || version.id === editor()?.website?.draftVersionId"
+                      (click)="rollback(version.id)"
+                    >
+                      Roll back
+                    </button>
+                  </li>
+                }
+              </ol>
+            }
+          </section>
+
+          <section class="editor-card contact-inbox">
+            <h2 class="h5">Contact form messages</h2>
+            @if (contactsError()) {
+              <p class="text-secondary" role="status">
+                Messages are unavailable for your current role.
+              </p>
+            } @else if (contactSubmissions().length === 0) {
+              <p class="text-secondary mb-0">No website messages have been received.</p>
+            } @else {
+              @for (message of contactSubmissions(); track message.id) {
+                <article class="contact-message">
+                  <div>
+                    <strong>{{ message.name }}</strong>
+                    <a class="ms-2" [href]="'mailto:' + message.email">{{ message.email }}</a>
+                    <small class="d-block text-secondary">{{
+                      message.submittedAt | date: 'medium'
+                    }}</small>
+                  </div>
+                  @if (message.subject) {
+                    <h3 class="h6 mt-2">{{ message.subject }}</h3>
+                  }
+                  <p class="mb-0">{{ message.message }}</p>
+                </article>
+              }
+            }
+          </section>
+        </div>
+
+        <aside class="preview-column">
+          <div class="preview-heading">
+            <div>
+              <p class="text-uppercase text-secondary fw-semibold small mb-1">Live preview</p>
+              <h2 class="h5 mb-0">Website preview</h2>
+            </div>
+            <span class="badge text-bg-light">{{ editor()?.website?.status ?? 'draft' }}</span>
+          </div>
+          @if (previewWebsite(); as preview) {
+            <div class="website-preview">
+              <app-website-template-renderer [website]="preview" [preview]="true" />
+            </div>
+          } @else {
+            <p class="text-secondary">Select an available template to preview the website.</p>
+          }
+        </aside>
+      </div>
+    }
+  }
+</section>

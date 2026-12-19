@@ -1,0 +1,15 @@
+@if (loading()) {
+  <p class="site-state" role="status">Loading website…</p>
+} @else if (errorMessage()) {
+  <main class="site-state">
+    <h1>Website unavailable</h1>
+    <p>{{ errorMessage() }}</p>
+  </main>
+} @else if (website(); as site) {
+  <app-website-template-renderer
+    [website]="site"
+    [tenantSlug]="tenantSlug()"
+    [contactMessage]="contactMessage()"
+    (contactSubmitted)="submitContact($event)"
+  />
+}

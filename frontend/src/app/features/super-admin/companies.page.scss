@@ -1,0 +1,83 @@
+:host {
+  display: block;
+}
+
+.companies-page {
+  max-width: 100rem;
+}
+
+.page-header {
+  max-width: 48rem;
+}
+
+.eyebrow {
+  color: #526581;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page-title {
+  color: #172b4d;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 700;
+}
+
+.intro,
+.empty-state {
+  color: #526581;
+  line-height: 1.6;
+}
+
+.filter-card,
+.details-card,
+.companies-page .card {
+  border-color: #e1e7ef;
+  border-radius: 0.75rem;
+  box-shadow: 0 0.5rem 1.5rem rgb(23 43 77 / 5%);
+}
+
+.form-label {
+  color: #24364b;
+  font-weight: 600;
+}
+
+.company-name {
+  color: #172b4d;
+  font-weight: 650;
+}
+
+.details-list {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.7fr) minmax(0, 1fr);
+  gap: 0.6rem 1rem;
+  margin-bottom: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.details-list dt {
+  color: #526581;
+  font-weight: 600;
+}
+
+.details-list dd {
+  margin: 0;
+  color: #172b4d;
+}
+
+.reason-field {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+@media (max-width: 575.98px) {
+  .details-list {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+
+  .details-list dd {
+    margin-bottom: 0.65rem;
+  }
+}

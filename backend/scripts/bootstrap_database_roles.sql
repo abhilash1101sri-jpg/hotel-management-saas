@@ -1,0 +1,37 @@
+-- Run once as a PostgreSQL administrator before Alembic migrations.
+-- Configure credentials or managed identities outside this script.
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'hotel_migrator') THEN
+        CREATE ROLE hotel_migrator LOGIN NOINHERIT NOSUPERUSER NOCREATEDB
+            NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'hotel_runtime') THEN
+        CREATE ROLE hotel_runtime LOGIN NOINHERIT NOSUPERUSER NOCREATEDB
+            NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'hotel_worker') THEN
+        CREATE ROLE hotel_worker LOGIN NOINHERIT NOSUPERUSER NOCREATEDB
+            NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+    END IF;
+END
+$$;
+
+ALTER ROLE hotel_migrator LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE
+    NOREPLICATION NOBYPASSRLS;
+ALTER ROLE hotel_runtime LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE
+    NOREPLICATION NOBYPASSRLS;
+ALTER ROLE hotel_worker LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE
+    NOREPLICATION NOBYPASSRLS;
+
+SELECT format(
+    'GRANT CONNECT ON DATABASE %I TO hotel_migrator, hotel_runtime, hotel_worker',
+    current_database()
+) \gexec
+GRANT USAGE, CREATE ON SCHEMA public TO hotel_migrator;
+GRANT USAGE ON SCHEMA public TO hotel_runtime;
+GRANT USAGE ON SCHEMA public TO hotel_worker;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE hotel_migrator IN SCHEMA public
+    REVOKE ALL ON TABLES FROM PUBLIC;

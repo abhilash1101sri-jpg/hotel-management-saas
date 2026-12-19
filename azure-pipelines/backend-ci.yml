@@ -1,0 +1,104 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+      - feature/*
+      - release/*
+  paths:
+    include:
+      - backend/**
+      - azure-pipelines/backend-ci.yml
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: 3.12.x
+      architecture: x64
+    displayName: Use Python 3.12
+
+  - script: python -m pip install --disable-pip-version-check uv==0.11.16
+    displayName: Install pinned uv
+
+  - script: uv sync --locked --extra dev --no-editable
+    workingDirectory: backend
+    displayName: Install locked backend dependencies
+
+  - script: uv run --locked ruff check .
+    workingDirectory: backend
+    displayName: Lint backend
+
+  - bash: bash scripts/prepare_postgres_ci.sh
+    workingDirectory: backend
+    displayName: Provision isolated PostgreSQL test roles
+
+  - script: uv run --locked alembic upgrade head
+    workingDirectory: backend
+    displayName: Apply database migrations
+    env:
+      MIGRATION_DATABASE_URL: $(MIGRATION_DATABASE_URL)
+
+  - script: |
+      echo "Skipped: backend/pyproject.toml does not configure a type checker."
+    workingDirectory: backend
+    displayName: Type checking
+
+  - script: uv run --locked pytest --junitxml="$(Common.TestResultsDirectory)/backend-junit.xml"
+    workingDirectory: backend
+    displayName: Run backend tests
+    env:
+      TEST_DATABASE_ADMIN_URL: $(TEST_DATABASE_ADMIN_URL)
+      TEST_DATABASE_RUNTIME_URL: $(TEST_DATABASE_RUNTIME_URL)
+
+  - task: PublishTestResults@2
+    displayName: Publish backend test results
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: JUnit
+      searchFolder: $(Common.TestResultsDirectory)
+      testResultsFiles: backend-junit.xml
+      failTaskOnFailedTests: true
+      testRunTitle: FastAPI backend tests
+
+  - script: uv run --locked pip-audit --local
+    workingDirectory: backend
+    displayName: Audit backend dependencies
+    env:
+      PIPAPI_PYTHON_LOCATION: $(Build.SourcesDirectory)/backend/.venv/bin/python
+
+  - task: CopyFiles@2
+    displayName: Stage backend deployment source
+    inputs:
+      SourceFolder: backend
+      Contents: |
+        **
+        !.env
+        !**/.env
+        !.venv/**
+        !**/.venv/**
+        !.pytest_cache/**
+        !**/.pytest_cache/**
+        !.ruff_cache/**
+        !**/.ruff_cache/**
+        !**/__pycache__/**
+        !**/*.pyc
+      TargetFolder: $(Build.ArtifactStagingDirectory)/backend
+
+  - task: ArchiveFiles@2
+    displayName: Archive backend deployment source
+    inputs:
+      rootFolderOrFile: $(Build.ArtifactStagingDirectory)/backend
+      includeRootFolder: false
+      archiveType: zip
+      archiveFile: $(Build.ArtifactStagingDirectory)/backend.zip
+      replaceExistingArchive: true
+
+  - task: PublishPipelineArtifact@1
+    displayName: Publish backend deployment artifact
+    inputs:
+      targetPath: $(Build.ArtifactStagingDirectory)/backend.zip
+      artifact: fastapi-backend
+      publishLocation: pipeline

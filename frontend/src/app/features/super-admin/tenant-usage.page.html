@@ -1,0 +1,104 @@
+<section class="tenant-usage-page container-fluid py-2 py-lg-4">
+  <header class="page-header mb-4">
+    <p class="eyebrow mb-2">Platform workspace</p>
+    <h1 class="page-title mb-2">Tenant usage</h1>
+    <p class="intro mb-0">Review property, booking, and subscription counts by tenant.</p>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="alert alert-danger" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <section class="card usage-card">
+    <div class="card-body">
+      <form class="row g-2 align-items-end mb-3" (submit)="$event.preventDefault(); applyFilters()">
+        <div class="col-12 col-md-5">
+          <label class="form-label" for="tenant-search">Tenant slug</label>
+          <input
+            class="form-control"
+            id="tenant-search"
+            [formControl]="searchFilter"
+            maxlength="63"
+          />
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label" for="tenant-status">Status</label>
+          <select class="form-select" id="tenant-status" [formControl]="statusFilter">
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="suspended">Suspended</option>
+            <option value="closed">Closed</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-3">
+          <button class="btn btn-primary w-100" type="submit">Apply filters</button>
+        </div>
+      </form>
+
+      @if (loading()) {
+        <p role="status">Loading tenant usage…</p>
+      } @else if (tenants().length === 0) {
+        <p class="text-body-secondary mb-0">No tenants match the selected filters.</p>
+      } @else {
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <caption class="caption-top">
+              Usage totals for
+              {{
+                total()
+              }}
+              tenants
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Tenant</th>
+                <th scope="col">Companies</th>
+                <th scope="col">Properties</th>
+                <th scope="col">Bookings</th>
+                <th scope="col">Current subscriptions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (tenant of tenants(); track tenant.tenantId) {
+                <tr>
+                  <th scope="row">
+                    {{ tenant.tenantSlug }}
+                    <span class="d-block text-body-secondary small">{{ tenant.tenantStatus }}</span>
+                  </th>
+                  <td>{{ tenant.companyCount }}</td>
+                  <td>{{ tenant.propertyCount }}</td>
+                  <td>{{ tenant.bookingCount }}</td>
+                  <td>{{ tenant.activeSubscriptionCount }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <span class="small text-body-secondary">
+          {{ total() === 0 ? 0 : offset() + 1 }}–{{ offset() + tenants().length }} of {{ total() }}
+        </span>
+        <div class="btn-group" role="group" aria-label="Usage pagination">
+          <button
+            class="btn btn-outline-secondary"
+            type="button"
+            [disabled]="loading() || offset() === 0"
+            (click)="previousPage()"
+          >
+            Previous
+          </button>
+          <button
+            class="btn btn-outline-secondary"
+            type="button"
+            [disabled]="loading() || offset() + readonlyLimit >= total()"
+            (click)="nextPage()"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>

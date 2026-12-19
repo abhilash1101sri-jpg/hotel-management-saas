@@ -1,0 +1,47 @@
+<main>
+  <p class="eyebrow">
+    @if (tenantSlug(); as slug) {
+      {{ slug }} team portal
+    } @else {
+      Hotel Management
+    }
+  </p>
+  @if (!selectingTenant()) {
+    <h1>{{ tenantSlug() ? 'Staff sign in' : 'Sign in' }}</h1>
+    <form [formGroup]="credentialsForm" (ngSubmit)="signIn()">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" formControlName="email" required />
+      <label for="password">Password</label>
+      <input
+        id="password"
+        type="password"
+        autocomplete="current-password"
+        formControlName="password"
+        required
+      />
+      @if (errorMessage()) {
+        <p class="error" role="alert">{{ errorMessage() }}</p>
+      }
+      <button type="submit" [disabled]="busy()">
+        {{ busy() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+    <a class="recovery-link" routerLink="/forgot-password">Forgot your password?</a>
+  } @else {
+    <h1>Platform administration</h1>
+    <p>Your account has platform administration access.</p>
+    @if (isPlatformAdmin()) {
+      <button
+        class="secondary-action"
+        type="button"
+        [disabled]="busy()"
+        (click)="openPlatformWorkspace()"
+      >
+        Open platform administration
+      </button>
+    }
+    @if (errorMessage()) {
+      <p class="error" role="alert">{{ errorMessage() }}</p>
+    }
+  }
+</main>

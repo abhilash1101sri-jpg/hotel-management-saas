@@ -1,0 +1,20 @@
+<div class="d-flex flex-column flex-lg-row min-vh-100">
+  <app-admin-navigation [title]="navigationTitle()" [items]="navigationItems()" />
+  <main class="company-workspace flex-grow-1 min-w-0">
+    <header class="workspace-bar">
+      <div>
+        <p class="workspace-kicker">Hotel operations</p>
+        <h1>
+          {{ navigationTitle() === 'Staff workspace' ? 'Staff workspace' : 'Company workspace' }}
+        </h1>
+      </div>
+      <span class="workspace-chip">Workspace</span>
+    </header>
+    <div class="workspace-content p-3 p-md-4">
+      @if (navigationError()) {
+        <p class="alert alert-warning" role="alert">{{ navigationError() }}</p>
+      }
+      <router-outlet />
+    </div>
+  </main>
+</div>

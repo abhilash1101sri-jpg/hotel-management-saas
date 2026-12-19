@@ -1,0 +1,137 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+      - release/*
+      - hotfix/*
+  paths:
+    include:
+      - frontend/**
+      - azure-pipelines/frontend-release.yml
+      - azure-pipelines/templates/**
+
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Build
+    displayName: Validate and package Angular once
+    jobs:
+      - job: BuildFrontend
+        steps:
+          - checkout: self
+
+          - task: UseNode@1
+            inputs:
+              version: 22.12.0
+            displayName: Use Node.js 22.12.0
+
+          - script: npm install --global npm@11.21.3
+            displayName: Use npm 11.21.3
+
+          - script: npm ci
+            workingDirectory: frontend
+            displayName: Install locked frontend dependencies
+
+          - script: npm run lint
+            workingDirectory: frontend
+            displayName: Lint frontend and Node static host
+
+          - script: npm test -- --watch=false --reporters=junit --output-file="$(Common.TestResultsDirectory)/angular-junit.xml"
+            workingDirectory: frontend
+            displayName: Run Angular unit tests
+
+          - script: npm run test:server
+            workingDirectory: frontend
+            displayName: Test Node static host and SPA fallback
+
+          - task: PublishTestResults@2
+            displayName: Publish Angular test results
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              searchFolder: $(Common.TestResultsDirectory)
+              testResultsFiles: angular-junit.xml
+              failTaskOnFailedTests: true
+              testRunTitle: Angular release tests
+
+          - script: npm run build
+            workingDirectory: frontend
+            displayName: Build production Angular application
+
+          - task: CopyFiles@2
+            displayName: Stage Angular browser build
+            inputs:
+              SourceFolder: frontend/dist/hotel-management-frontend/browser
+              Contents: "**"
+              TargetFolder: $(Build.ArtifactStagingDirectory)/frontend-package/dist/hotel-management-frontend/browser
+
+          - task: CopyFiles@2
+            displayName: Stage native Node static host
+            inputs:
+              SourceFolder: frontend
+              Contents: server.mjs
+              TargetFolder: $(Build.ArtifactStagingDirectory)/frontend-package
+
+          - task: ArchiveFiles@2
+            displayName: Create immutable Angular ZIP
+            inputs:
+              rootFolderOrFile: $(Build.ArtifactStagingDirectory)/frontend-package
+              includeRootFolder: false
+              archiveType: zip
+              archiveFile: $(Build.ArtifactStagingDirectory)/angular-frontend.zip
+              replaceExistingArchive: false
+
+          - task: PublishPipelineArtifact@1
+            displayName: Publish immutable Angular artifact
+            inputs:
+              targetPath: $(Build.ArtifactStagingDirectory)/angular-frontend.zip
+              artifact: angular-frontend
+              publishLocation: pipeline
+
+  - template: templates/appservice-deploy-stages.yml
+    parameters:
+      artifactName: angular-frontend
+      packageName: angular-frontend.zip
+      appType: webAppLinux
+      startupCommand: node server.mjs
+      smokeType: frontend
+      environments:
+        - id: Dev
+          name: Dev
+          dependsOn: Build
+          condition: "and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'), startsWith(variables['Build.SourceBranch'], 'refs/heads/release/'), startsWith(variables['Build.SourceBranch'], 'refs/heads/hotfix/')))"
+          appName: hotel-saas-frontend-dev
+          appUrl: https://hotel-saas-frontend-dev.azurewebsites.net
+          apiUrl: https://hotel-saas-api-dev.azurewebsites.net
+        - id: QA
+          name: QA
+          dependsOn: DeployDev
+          condition: "and(succeeded(), or(startsWith(variables['Build.SourceBranch'], 'refs/heads/release/'), startsWith(variables['Build.SourceBranch'], 'refs/heads/hotfix/')))"
+          appName: hotel-saas-frontend-qa
+          appUrl: https://hotel-saas-frontend-qa.azurewebsites.net
+          apiUrl: https://hotel-saas-api-qa.azurewebsites.net
+        - id: UAT
+          name: UAT
+          dependsOn: DeployQA
+          condition: "and(succeeded(), or(startsWith(variables['Build.SourceBranch'], 'refs/heads/release/'), startsWith(variables['Build.SourceBranch'], 'refs/heads/hotfix/')))"
+          appName: hotel-saas-frontend-uat
+          appUrl: https://hotel-saas-frontend-uat.azurewebsites.net
+          apiUrl: https://hotel-saas-api-uat.azurewebsites.net
+        - id: Preprod
+          name: Preprod
+          dependsOn: DeployUAT
+          condition: "and(succeeded(), or(startsWith(variables['Build.SourceBranch'], 'refs/heads/release/'), startsWith(variables['Build.SourceBranch'], 'refs/heads/hotfix/')))"
+          appName: hotel-saas-frontend-preprod
+          appUrl: https://hotel-saas-frontend-preprod.azurewebsites.net
+          apiUrl: https://hotel-saas-api-preprod.azurewebsites.net
+        - id: Production
+          name: Production
+          dependsOn: DeployPreprod
+          condition: "and(succeeded(), or(startsWith(variables['Build.SourceBranch'], 'refs/heads/release/'), startsWith(variables['Build.SourceBranch'], 'refs/heads/hotfix/')))"
+          appName: hotel-saas-frontend-prod
+          appUrl: https://hotel-saas-frontend-prod.azurewebsites.net
+          apiUrl: https://hotel-saas-api-prod.azurewebsites.net

@@ -1,0 +1,187 @@
+:host {
+  display: block;
+}
+
+.platform-dashboard {
+  max-width: 100rem;
+}
+
+.page-heading,
+.section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.page-heading {
+  margin-bottom: 2rem;
+}
+
+.page-intro,
+.section-heading p {
+  margin: 0.45rem 0 0;
+}
+
+.section-heading {
+  align-items: end;
+  margin-bottom: 1rem;
+}
+
+.section-heading p {
+  margin-top: 0.25rem;
+}
+
+.stat-card {
+  display: grid;
+  min-height: 7.5rem;
+  align-content: space-between;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+}
+
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tenant-health {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.85rem;
+  padding: 0.85rem 1rem;
+}
+
+.tenant-health > div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.health-indicator {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+
+.tenant-health a {
+  margin-left: auto;
+}
+
+.provision-panel {
+  margin-top: 2rem;
+  overflow: hidden;
+}
+
+.provision-summary {
+  display: flex;
+  min-height: 5rem;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1rem 1.2rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.provision-summary::-webkit-details-marker {
+  display: none;
+}
+
+.provision-summary:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: -3px;
+}
+
+.provision-icon {
+  display: grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.5rem;
+  font-size: 1.2rem;
+}
+
+.provision-copy {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.provision-copy strong {
+  font-size: 0.9rem;
+}
+
+.provision-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.provision-panel[open] .provision-action > span {
+  transform: rotate(180deg);
+}
+
+.provision-content {
+  padding: 1.4rem 1.2rem 1.2rem;
+}
+
+.provision-heading {
+  max-width: 44rem;
+  margin-bottom: 1.3rem;
+}
+
+.provision-heading h2 {
+  margin: 0;
+}
+
+.provision-heading > p:last-child {
+  margin: 0.4rem 0 0;
+}
+
+.reason-field {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.submit-button:disabled {
+  cursor: wait;
+}
+
+@media (max-width: 767.98px) {
+  .page-heading,
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .page-heading > .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .tenant-health {
+    flex-wrap: wrap;
+    gap: 0.65rem 1rem;
+  }
+
+  .tenant-health a {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .provision-summary {
+    flex-wrap: wrap;
+  }
+
+  .provision-action {
+    margin-left: auto;
+  }
+}

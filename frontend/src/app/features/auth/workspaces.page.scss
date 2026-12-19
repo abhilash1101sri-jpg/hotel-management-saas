@@ -1,0 +1,137 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 87% 14%, rgb(204 173 127 / 18%), transparent 29rem), #f7f5ef;
+}
+
+.workspace-page {
+  max-width: 76rem;
+}
+
+.workspace-heading {
+  max-width: 44rem;
+  margin-bottom: 2rem;
+}
+
+.eyebrow {
+  margin-bottom: 0.6rem;
+  color: #8a7049;
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.workspace-heading h1 {
+  margin: 0 0 0.6rem;
+  color: #1d3836;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+
+.workspace-heading > p:last-child {
+  color: #64736e;
+}
+
+.workspace-card {
+  display: flex;
+  min-height: 13rem;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.4rem;
+  border: 1px solid #e2e4dc;
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 0.6rem 1.7rem rgb(40 73 64 / 5%);
+}
+
+.company-mark {
+  display: grid;
+  width: 2.8rem;
+  height: 2.8rem;
+  place-items: center;
+  border-radius: 0.8rem 0.8rem 0.8rem 0.2rem;
+  background: #285d56;
+  color: #fff;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.35rem;
+}
+
+.company-details {
+  margin-block: 1.2rem 1rem;
+}
+
+.company-details h2 {
+  margin: 0 0 0.25rem;
+  color: #1d3836;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.company-details p {
+  margin: 0;
+  color: #78847e;
+  font-size: 0.78rem;
+}
+
+.workspace-action {
+  display: flex;
+  width: 100%;
+  min-height: 2.8rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #d5e0d9;
+  border-radius: 0.3rem;
+  background: #f7faf7;
+  color: #285d56;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.workspace-action:hover:not(:disabled) {
+  border-color: #285d56;
+  background: #edf4ef;
+}
+
+.workspace-action:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.empty-workspaces {
+  padding: 2rem;
+  border: 1px dashed #cbd4cb;
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 65%);
+  color: #64736e;
+}
+
+.empty-workspaces h2 {
+  color: #1d3836;
+  font-size: 1.1rem;
+}
+
+.platform-link {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 2rem;
+  color: #64736e;
+  font-size: 0.85rem;
+}
+
+.platform-link .btn {
+  padding-inline: 0.25rem;
+  color: #285d56;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.platform-link .btn:hover {
+  text-decoration: underline;
+}

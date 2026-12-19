@@ -1,0 +1,152 @@
+<section class="container-fluid company-page">
+  <p class="text-uppercase text-secondary fw-semibold small">Company workspace</p>
+  <h1 class="h2">Facilities</h1>
+  @if (properties().length) {
+    <div class="mb-3">
+      <label class="form-label" for="facility-property">Property</label>
+      <select
+        id="facility-property"
+        class="form-select"
+        [value]="selectedPropertyId()"
+        (change)="selectProperty($event)"
+      >
+        @for (property of properties(); track property.id) {
+          <option [value]="property.id">{{ property.name }}</option>
+        }
+      </select>
+    </div>
+  } @else if (!loading()) {
+    <p class="text-secondary">Create a property before assigning facilities.</p>
+  }
+
+  <div class="row g-3">
+    <section class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h4">{{ editingId() ? 'Edit facility' : 'Create facility' }}</h2>
+          <form class="row g-2 mb-4" [formGroup]="form" (ngSubmit)="save()">
+            @if (!editingId()) {
+              <div class="col-12">
+                <label class="form-label" for="facility-code">Code</label>
+                <input
+                  id="facility-code"
+                  class="form-control"
+                  formControlName="code"
+                  maxlength="100"
+                  required
+                />
+              </div>
+            }
+            <div class="col-12">
+              <label class="form-label" for="facility-name">Name</label>
+              <input
+                id="facility-name"
+                class="form-control"
+                formControlName="name"
+                maxlength="250"
+                required
+              />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="facility-description">Description</label>
+              <textarea
+                id="facility-description"
+                class="form-control"
+                formControlName="description"
+              ></textarea>
+            </div>
+            <div class="col-12 d-flex gap-2">
+              <button class="btn btn-primary" type="submit" [disabled]="saving()">
+                {{ editingId() ? 'Save facility' : 'Add facility' }}
+              </button>
+              @if (editingId()) {
+                <button class="btn btn-outline-secondary" type="button" (click)="resetForm()">
+                  Cancel
+                </button>
+              }
+            </div>
+          </form>
+
+          <h2 class="h5">Company facilities</h2>
+          @if (facilities().length) {
+            <ul class="list-group list-group-flush">
+              @for (facility of facilities(); track facility.id) {
+                <li
+                  class="list-group-item d-flex justify-content-between align-items-center gap-2 px-0"
+                >
+                  <span
+                    ><strong>{{ facility.name }}</strong
+                    ><span class="text-secondary"> · {{ facility.code }}</span></span
+                  >
+                  <span class="d-flex gap-2">
+                    @if (selectedPropertyId() && !isAssigned(facility.id)) {
+                      <button
+                        class="btn btn-sm btn-outline-success"
+                        type="button"
+                        (click)="assign(facility)"
+                      >
+                        Assign
+                      </button>
+                    }
+                    <button
+                      class="btn btn-sm btn-outline-primary"
+                      type="button"
+                      (click)="edit(facility)"
+                    >
+                      Edit
+                    </button>
+                  </span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="text-secondary">No facilities have been created.</p>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h4">Property assignments</h2>
+          @if (assignedFacilities().length) {
+            <ul class="list-group list-group-flush">
+              @for (item of assignedFacilities(); track item.facility.id) {
+                <li
+                  class="list-group-item d-flex justify-content-between align-items-center gap-2 px-0"
+                >
+                  <span>
+                    <strong>{{ item.facility.name }}</strong>
+                    @if (item.details['notes']) {
+                      <span class="text-secondary"> · {{ item.details['notes'] }}</span>
+                    }
+                  </span>
+                  <button
+                    class="btn btn-sm btn-outline-danger"
+                    type="button"
+                    (click)="unassign(item.facility)"
+                  >
+                    Remove
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="text-secondary">No facilities assigned to this property.</p>
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+
+  @if (loading()) {
+    <p class="mt-3" aria-live="polite">Loading facilities…</p>
+  }
+  @if (errorMessage()) {
+    <p class="alert alert-danger mt-3" role="alert">{{ errorMessage() }}</p>
+  }
+  @if (successMessage()) {
+    <p class="alert alert-success mt-3" role="status">{{ successMessage() }}</p>
+  }
+</section>

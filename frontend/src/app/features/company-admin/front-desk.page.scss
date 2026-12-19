@@ -1,0 +1,17 @@
+.property-picker {
+  min-width: min(100%, 18rem);
+}
+
+.table {
+  min-width: 62rem;
+}
+
+.table td {
+  vertical-align: middle;
+}
+
+@media (max-width: 767.98px) {
+  .property-picker {
+    width: 100%;
+  }
+}

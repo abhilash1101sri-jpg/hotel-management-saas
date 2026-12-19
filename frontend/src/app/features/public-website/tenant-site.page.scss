@@ -1,0 +1,9 @@
+.site-state {
+  width: min(calc(100% - 2rem), 72rem);
+  margin-inline: auto;
+  padding-block: clamp(3rem, 12vw, 9rem);
+}
+
+.site-state p {
+  color: #526581;
+}

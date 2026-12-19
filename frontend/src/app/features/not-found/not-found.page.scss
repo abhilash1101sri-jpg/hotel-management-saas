@@ -1,0 +1,18 @@
+.not-found {
+  width: min(100% - 2rem, 40rem);
+  margin-inline: auto;
+  padding-block: clamp(4rem, 14vw, 10rem);
+}
+
+.eyebrow {
+  color: #526581;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+a {
+  display: inline-block;
+  margin-top: 1rem;
+  color: #174ea6;
+  font-weight: 650;
+}

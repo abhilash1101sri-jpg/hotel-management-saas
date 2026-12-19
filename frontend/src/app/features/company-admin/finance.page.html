@@ -1,0 +1,910 @@
+<main class="container-fluid py-4 finance-page">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <p class="text-uppercase text-secondary fw-semibold small mb-1">Company workspace</p>
+      <h1 class="h2 mb-1">Financial management</h1>
+      <p class="text-secondary mb-0">
+        Guest folios, payments, invoices, property expenses, and financial reports. Amounts and tax
+        are validated and calculated by the server.
+      </p>
+    </div>
+    @if (properties().length) {
+      <div class="property-picker">
+        <label class="form-label" for="finance-property">Property</label>
+        <select
+          id="finance-property"
+          class="form-select"
+          [value]="propertyId()"
+          (change)="onPropertyChange($event)"
+        >
+          @for (property of properties(); track property.id) {
+            <option [value]="property.id">{{ property.name }} · {{ property.currency }}</option>
+          }
+        </select>
+      </div>
+    }
+  </div>
+
+  @if (successMessage()) {
+    <p class="alert alert-success" role="status">{{ successMessage() }}</p>
+  }
+  @if (errorMessage()) {
+    <p class="alert alert-danger" role="alert">{{ errorMessage() }}</p>
+  }
+  @if (loading()) {
+    <p role="status" aria-live="polite">Loading financial records…</p>
+  } @else if (!hasPermission('finance.read')) {
+    <p class="alert alert-info" role="status">
+      Your role needs finance read permission to view this workspace. Financial changes also require
+      the specific management permission for that operation.
+    </p>
+  } @else if (!properties().length) {
+    <p class="alert alert-info" role="status">
+      Add an active property before managing guest accounts and property expenses.
+    </p>
+  } @else {
+    <div class="selection-panel row g-3 mb-4">
+      <div class="col-md-6">
+        <label class="form-label" for="finance-guest">Guest</label>
+        <select
+          id="finance-guest"
+          class="form-select"
+          [value]="selectedGuestId()"
+          (change)="onGuestChange($event)"
+        >
+          <option value="">Select a guest</option>
+          @for (guest of guests(); track guest.id) {
+            <option [value]="guest.id">
+              {{ guest.firstName }} {{ guest.lastName }}{{ guest.email ? ' · ' + guest.email : '' }}
+            </option>
+          }
+        </select>
+        @if (guests().length === 0) {
+          <div class="form-text">Guests appear after a booking or financial record is created.</div>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="finance-booking">Booking (optional)</label>
+        <select
+          id="finance-booking"
+          class="form-select"
+          [value]="selectedBookingId()"
+          (change)="onBookingChange($event)"
+        >
+          <option value="">All guest activity</option>
+          @for (booking of bookingsForSelectedGuest(); track booking.id) {
+            <option [value]="booking.id">
+              {{ booking.bookingCode }} · {{ booking.status }} · {{ booking.checkIn }}–{{
+                booking.checkOut
+              }}
+            </option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <nav class="nav nav-tabs mb-4" aria-label="Financial management">
+      <button
+        class="nav-link"
+        type="button"
+        [class.active]="activeTab() === 'ledger'"
+        (click)="selectTab('ledger')"
+      >
+        Guest ledger
+      </button>
+      <button
+        class="nav-link"
+        type="button"
+        [class.active]="activeTab() === 'payments'"
+        (click)="selectTab('payments')"
+      >
+        Payments & refunds
+      </button>
+      <button
+        class="nav-link"
+        type="button"
+        [class.active]="activeTab() === 'invoices'"
+        (click)="selectTab('invoices')"
+      >
+        Invoices
+      </button>
+      <button
+        class="nav-link"
+        type="button"
+        [class.active]="activeTab() === 'expenses'"
+        (click)="selectTab('expenses')"
+      >
+        Property expenses
+      </button>
+      <button
+        class="nav-link"
+        type="button"
+        [class.active]="activeTab() === 'reports'"
+        (click)="selectTab('reports')"
+      >
+        Reports
+      </button>
+    </nav>
+
+    @if (activeTab() === 'ledger') {
+      <section aria-labelledby="guest-ledger-heading">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h2 id="guest-ledger-heading" class="h4 mb-1">Guest ledger</h2>
+            @if (selectedProperty()) {
+              <p class="text-secondary mb-0">
+                {{ selectedProperty()?.currency }} · tax rate {{ selectedProperty()?.taxRate }}% ·
+                outstanding is debits less credits.
+                <a routerLink="/company/bookings">Manage property tax rate</a>
+              </p>
+            }
+          </div>
+          <button class="btn btn-outline-secondary" type="button" (click)="loadLedger()">
+            Refresh ledger
+          </button>
+        </div>
+
+        @if (!selectedGuestId()) {
+          <p class="alert alert-info" role="status">Select a guest to view the ledger.</p>
+        } @else if (ledger(); as guestLedger) {
+          <div class="row g-3 mb-4">
+            <div class="col-sm-4">
+              <div class="summary-card">
+                <span>Debits</span
+                ><strong>{{ guestLedger.debitTotal }} {{ guestLedger.currency }}</strong>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="summary-card">
+                <span>Credits</span
+                ><strong>{{ guestLedger.creditTotal }} {{ guestLedger.currency }}</strong>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="summary-card">
+                <span>Balance due</span
+                ><strong>{{ guestLedger.balance }} {{ guestLedger.currency }}</strong>
+              </div>
+            </div>
+          </div>
+          @if (guestLedger.items.length) {
+            <div class="table-responsive mb-4">
+              <table class="table table-striped table-hover align-middle">
+                <caption>
+                  Immutable guest-ledger entries for the selected currency and filters
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Type / details</th>
+                    <th scope="col">Reason</th>
+                    <th scope="col">Debit</th>
+                    <th scope="col">Credit</th>
+                    <th scope="col">Correction</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (entry of guestLedger.items; track entry.id) {
+                    <tr>
+                      <td>{{ entry.occurredAt | date: 'medium' }}</td>
+                      <td>
+                        <strong>{{ entry.entryType.replace('_', ' ') }}</strong>
+                        <span class="d-block small text-secondary">{{ entry.description }}</span>
+                      </td>
+                      <td>{{ entry.reason || '—' }}</td>
+                      <td>
+                        {{ entry.side === 'debit' ? entry.amount + ' ' + entry.currency : '—' }}
+                      </td>
+                      <td>
+                        {{ entry.side === 'credit' ? entry.amount + ' ' + entry.currency : '—' }}
+                      </td>
+                      <td>
+                        @if (canReverseEntry(entry)) {
+                          <button
+                            class="btn btn-sm btn-outline-secondary"
+                            type="button"
+                            (click)="reverseLedgerForm.controls.entryId.setValue(entry.id)"
+                          >
+                            Reverse
+                          </button>
+                        } @else if (entry.reversalOfEntryId) {
+                          <span class="small text-secondary">Reversal</span>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="alert alert-info" role="status">No ledger activity for this guest yet.</p>
+          }
+
+          @if (canManageGuestLedger() && selectedGuestId()) {
+            <div class="row g-3">
+              <div class="col-xl-4">
+                <form
+                  class="card card-body h-100"
+                  [formGroup]="chargeForm"
+                  (ngSubmit)="addCharge()"
+                >
+                  <h3 class="h5">Additional guest charge</h3>
+                  <label class="form-label" for="charge-code">Charge code</label>
+                  <input
+                    id="charge-code"
+                    class="form-control"
+                    formControlName="chargeCode"
+                    required
+                  />
+                  <label class="form-label mt-2" for="charge-description">Description</label>
+                  <input
+                    id="charge-description"
+                    class="form-control"
+                    formControlName="description"
+                    required
+                  />
+                  <div class="row g-2 mt-1">
+                    <div class="col-5">
+                      <label class="form-label" for="charge-quantity">Quantity</label>
+                      <input
+                        id="charge-quantity"
+                        class="form-control"
+                        inputmode="decimal"
+                        formControlName="quantity"
+                        required
+                      />
+                    </div>
+                    <div class="col-7">
+                      <label class="form-label" for="charge-unit-amount">Unit amount</label>
+                      <input
+                        id="charge-unit-amount"
+                        class="form-control"
+                        inputmode="decimal"
+                        formControlName="unitAmount"
+                        required
+                      />
+                    </div>
+                  </div>
+                  <button class="btn btn-primary mt-3" type="submit" [disabled]="saving()">
+                    Post charge
+                  </button>
+                  <p class="form-text mb-0">Tax is calculated from the property's current rate.</p>
+                </form>
+              </div>
+              <div class="col-xl-4">
+                <form
+                  class="card card-body h-100"
+                  [formGroup]="discountForm"
+                  (ngSubmit)="addDiscount()"
+                >
+                  <h3 class="h5">Post discount</h3>
+                  <label class="form-label" for="discount-amount">Amount</label>
+                  <input
+                    id="discount-amount"
+                    class="form-control"
+                    inputmode="decimal"
+                    formControlName="amount"
+                    required
+                  />
+                  <label class="form-label mt-2" for="discount-reason">Reason</label>
+                  <textarea
+                    id="discount-reason"
+                    class="form-control"
+                    rows="2"
+                    formControlName="reason"
+                    required
+                  ></textarea>
+                  <button class="btn btn-primary mt-3" type="submit" [disabled]="saving()">
+                    Apply discount
+                  </button>
+                  <p class="form-text mb-0">Eligible tax is credited with the discount.</p>
+                </form>
+              </div>
+              <div class="col-xl-4">
+                <form
+                  class="card card-body h-100"
+                  [formGroup]="adjustmentForm"
+                  (ngSubmit)="addAdjustment()"
+                >
+                  <h3 class="h5">Account adjustment</h3>
+                  <label class="form-label" for="adjustment-direction">Direction</label>
+                  <select id="adjustment-direction" class="form-select" formControlName="direction">
+                    <option value="debit">Debit — increase amount due</option>
+                    <option value="credit">Credit — reduce amount due</option>
+                  </select>
+                  <label class="form-label mt-2" for="adjustment-amount">Amount</label>
+                  <input
+                    id="adjustment-amount"
+                    class="form-control"
+                    inputmode="decimal"
+                    formControlName="amount"
+                    required
+                  />
+                  <label class="form-label mt-2" for="adjustment-reason">Reason</label>
+                  <textarea
+                    id="adjustment-reason"
+                    class="form-control"
+                    rows="2"
+                    formControlName="reason"
+                    required
+                  ></textarea>
+                  <button class="btn btn-primary mt-3" type="submit" [disabled]="saving()">
+                    Post adjustment
+                  </button>
+                </form>
+              </div>
+              <div class="col-lg-6">
+                <form
+                  class="card card-body"
+                  [formGroup]="reverseLedgerForm"
+                  (ngSubmit)="reverseLedgerEntry()"
+                >
+                  <h3 class="h5">Reverse a posted entry</h3>
+                  <label class="form-label" for="reverse-entry">Entry</label>
+                  <select id="reverse-entry" class="form-select" formControlName="entryId" required>
+                    <option value="">Select an eligible entry</option>
+                    @for (entry of guestLedger.items; track entry.id) {
+                      @if (canReverseEntry(entry)) {
+                        <option [value]="entry.id">
+                          {{ entry.entryType }} · {{ entry.amount }} {{ entry.currency }} ·
+                          {{ entry.description }}
+                        </option>
+                      }
+                    }
+                  </select>
+                  <label class="form-label mt-2" for="reverse-entry-reason">Reason</label>
+                  <input
+                    id="reverse-entry-reason"
+                    class="form-control"
+                    formControlName="reason"
+                    required
+                  />
+                  <button
+                    class="btn btn-outline-danger mt-3 align-self-start"
+                    type="submit"
+                    [disabled]="saving()"
+                  >
+                    Post reversal
+                  </button>
+                </form>
+              </div>
+            </div>
+          }
+        } @else {
+          <p role="status">Loading guest ledger…</p>
+        }
+      </section>
+    }
+
+    @if (activeTab() === 'payments') {
+      <section aria-labelledby="payments-heading">
+        <h2 id="payments-heading" class="h4 mb-3">Payments and refunds</h2>
+        <div class="row g-3">
+          @if (hasPermission('finance.manage')) {
+            <div class="col-lg-5">
+              <form class="card card-body" [formGroup]="paymentForm" (ngSubmit)="recordPayment()">
+                <h3 class="h5">Record a payment</h3>
+                <label class="form-label" for="payment-amount">Amount</label>
+                <input
+                  id="payment-amount"
+                  class="form-control"
+                  inputmode="decimal"
+                  formControlName="amount"
+                  required
+                />
+                <label class="form-label mt-2" for="payment-reference">Reference</label>
+                <input id="payment-reference" class="form-control" formControlName="reference" />
+                <label class="form-label mt-2" for="payment-invoice">Invoice (optional)</label>
+                <select id="payment-invoice" class="form-select" formControlName="invoiceId">
+                  <option value="">Unallocated</option>
+                  @for (invoice of invoices(); track invoice.id) {
+                    @if (invoice.status === 'issued' && invoice.guestId === selectedGuestId()) {
+                      <option [value]="invoice.id">
+                        {{ invoice.invoiceNumber }} · {{ invoice.total }} {{ invoice.currency }}
+                      </option>
+                    }
+                  }
+                </select>
+                <button
+                  class="btn btn-primary mt-3 align-self-start"
+                  type="submit"
+                  [disabled]="saving() || !selectedGuestId()"
+                >
+                  Record payment
+                </button>
+                <button
+                  class="btn btn-outline-primary mt-2 align-self-start"
+                  type="button"
+                  [disabled]="saving() || !selectedGuestId()"
+                  (click)="startOnlineCheckout()"
+                >
+                  Start Stripe checkout
+                </button>
+                <p class="form-text mb-0">
+                  Record cash/bank payments offline or start a Stripe-hosted card checkout.
+                </p>
+              </form>
+            </div>
+          }
+          @if (hasPermission('finance.refunds.manage')) {
+            <div class="col-lg-5">
+              <form class="card card-body" [formGroup]="refundForm" (ngSubmit)="refundPayment()">
+                <h3 class="h5">Issue a partial or full refund</h3>
+                <label class="form-label" for="refund-payment">Captured payment</label>
+                <select
+                  id="refund-payment"
+                  class="form-select"
+                  [value]="selectedPaymentId()"
+                  (change)="onPaymentChange($event)"
+                >
+                  <option value="">Select a captured payment</option>
+                  @for (payment of payments(); track payment.id) {
+                    @if (payment.status === 'succeeded') {
+                      <option [value]="payment.id">
+                        {{ payment.amount }} {{ payment.currency }} ·
+                        {{ payment.providerReference || payment.id }}
+                      </option>
+                    }
+                  }
+                </select>
+                <label class="form-label mt-2" for="refund-amount">Refund amount</label>
+                <input
+                  id="refund-amount"
+                  class="form-control"
+                  inputmode="decimal"
+                  formControlName="amount"
+                  required
+                />
+                <label class="form-label mt-2" for="refund-reason">Reason</label>
+                <input id="refund-reason" class="form-control" formControlName="reason" required />
+                <button
+                  class="btn btn-outline-danger mt-3 align-self-start"
+                  type="submit"
+                  [disabled]="saving() || !selectedPaymentId()"
+                >
+                  Issue refund
+                </button>
+              </form>
+            </div>
+          }
+        </div>
+        <h3 class="h5 mt-4">Payment history</h3>
+        @if (payments().length) {
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+              <caption>
+                Payments for this property
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Guest</th>
+                  <th scope="col">Reference</th>
+                  <th scope="col">Invoice</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (payment of payments(); track payment.id) {
+                  <tr>
+                    <td>{{ payment.paidAt ? (payment.paidAt | date: 'medium') : '—' }}</td>
+                    <td>{{ guestName(payment.guestId) }}</td>
+                    <td>{{ payment.providerReference || payment.id }}</td>
+                    <td>{{ invoiceNumber(payment.invoiceId) }}</td>
+                    <td>{{ payment.status }}</td>
+                    <td>{{ payment.amount }} {{ payment.currency }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="alert alert-info" role="status">
+            No payments have been recorded for this property.
+          </p>
+        }
+      </section>
+    }
+
+    @if (activeTab() === 'invoices') {
+      <section aria-labelledby="invoices-heading">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h2 id="invoices-heading" class="h4 mb-0">Invoices</h2>
+          @if (hasPermission('finance.invoices.manage')) {
+            <form
+              class="d-flex flex-wrap align-items-end gap-2"
+              [formGroup]="invoiceForm"
+              (ngSubmit)="issueInvoice()"
+            >
+              <div>
+                <label class="form-label" for="invoice-due-date">Due date (optional)</label>
+                <input
+                  id="invoice-due-date"
+                  class="form-control"
+                  type="date"
+                  formControlName="dueAt"
+                />
+              </div>
+              <button
+                class="btn btn-primary"
+                type="submit"
+                [disabled]="saving() || !selectedGuestId()"
+              >
+                Issue invoice
+              </button>
+            </form>
+          }
+        </div>
+        <p class="text-secondary">
+          Invoices snapshot eligible uninvoiced ledger entries. Posted invoices are immutable.
+        </p>
+        @if (invoices().length) {
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+              <caption>
+                Invoices issued for this property
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Invoice</th>
+                  <th scope="col">Guest</th>
+                  <th scope="col">Issued</th>
+                  <th scope="col">Due</th>
+                  <th scope="col">Subtotal</th>
+                  <th scope="col">Tax</th>
+                  <th scope="col">Total</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (invoice of invoices(); track invoice.id) {
+                  <tr>
+                    <td>{{ invoice.invoiceNumber }}</td>
+                    <td>{{ guestName(invoice.guestId) }}</td>
+                    <td>{{ invoice.issuedAt ? (invoice.issuedAt | date: 'mediumDate') : '—' }}</td>
+                    <td>{{ invoice.dueAt ? (invoice.dueAt | date: 'mediumDate') : '—' }}</td>
+                    <td>{{ invoice.subtotal }} {{ invoice.currency }}</td>
+                    <td>{{ invoice.taxTotal }} {{ invoice.currency }}</td>
+                    <td>{{ invoice.total }} {{ invoice.currency }}</td>
+                    <td>{{ invoice.status }}</td>
+                    <td>
+                      <button
+                        class="btn btn-sm btn-outline-primary"
+                        type="button"
+                        (click)="showInvoice(invoice.id)"
+                      >
+                        View
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="alert alert-info" role="status">
+            No invoices have been issued for this property.
+          </p>
+        }
+        @if (invoiceDetail(); as detail) {
+          <div class="card card-body mt-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <h3 class="h5">Invoice {{ detail.invoiceNumber }}</h3>
+              <button
+                class="btn-close"
+                type="button"
+                aria-label="Close invoice details"
+                (click)="invoiceDetail.set(null)"
+              ></button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <caption>
+                  Immutable invoice line items
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Description</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Debit / credit</th>
+                    <th scope="col">Tax</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of detail.items; track item.id) {
+                    <tr>
+                      <td>{{ item.description }}</td>
+                      <td>{{ item.entryType || 'Charge' }}</td>
+                      <td>
+                        {{ item.isCredit ? 'Credit' : 'Debit' }} · {{ item.unitAmount }}
+                        {{ item.currency }}
+                      </td>
+                      <td>{{ item.taxAmount }} {{ item.currency }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+      </section>
+    }
+
+    @if (activeTab() === 'expenses') {
+      <section aria-labelledby="expenses-heading">
+        <h2 id="expenses-heading" class="h4 mb-3">Property expenses</h2>
+        @if (hasPermission('finance.expenses.manage')) {
+          <div class="row g-3 mb-4">
+            <div class="col-xl-4">
+              <form
+                class="card card-body h-100"
+                [formGroup]="categoryForm"
+                (ngSubmit)="createCategory()"
+              >
+                <h3 class="h5">Expense category</h3>
+                <label class="form-label" for="expense-category-code">Code</label>
+                <input
+                  id="expense-category-code"
+                  class="form-control"
+                  formControlName="code"
+                  required
+                />
+                <label class="form-label mt-2" for="expense-category-name">Name</label>
+                <input
+                  id="expense-category-name"
+                  class="form-control"
+                  formControlName="name"
+                  required
+                />
+                <button
+                  class="btn btn-primary mt-3 align-self-start"
+                  type="submit"
+                  [disabled]="saving()"
+                >
+                  Add category
+                </button>
+              </form>
+            </div>
+            <div class="col-xl-8">
+              <form class="card card-body" [formGroup]="expenseForm" (ngSubmit)="createExpense()">
+                <h3 class="h5">Post property expense</h3>
+                <div class="row g-2">
+                  <div class="col-md-6">
+                    <label class="form-label" for="expense-category">Category</label>
+                    <select
+                      id="expense-category"
+                      class="form-select"
+                      formControlName="categoryId"
+                      required
+                    >
+                      <option value="">Select a category</option>
+                      @for (category of expenseCategories(); track category.id) {
+                        @if (category.isActive) {
+                          <option [value]="category.id">{{ category.name }}</option>
+                        }
+                      }
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="expense-description">Description</label>
+                    <input
+                      id="expense-description"
+                      class="form-control"
+                      formControlName="description"
+                      required
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label" for="expense-amount">Amount</label>
+                    <input
+                      id="expense-amount"
+                      class="form-control"
+                      inputmode="decimal"
+                      formControlName="amount"
+                      required
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label" for="expense-date">Expense date</label>
+                    <input
+                      id="expense-date"
+                      class="form-control"
+                      type="date"
+                      formControlName="expenseDate"
+                      required
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label" for="expense-vendor">Vendor</label>
+                    <input id="expense-vendor" class="form-control" formControlName="vendorName" />
+                  </div>
+                  <div class="col-md-8">
+                    <label class="form-label" for="expense-reference">Reference</label>
+                    <input
+                      id="expense-reference"
+                      class="form-control"
+                      formControlName="reference"
+                    />
+                  </div>
+                </div>
+                <button
+                  class="btn btn-primary mt-3 align-self-start"
+                  type="submit"
+                  [disabled]="saving() || !expenseCategories().length"
+                >
+                  Post expense
+                </button>
+                @if (!expenseCategories().length) {
+                  <p class="form-text mt-2">Create a category before posting expenses.</p>
+                }
+              </form>
+            </div>
+          </div>
+        }
+        @if (expenses().length) {
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+              <caption>
+                Posted property expenses; corrections are separate reversal records
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Description</th>
+                  <th scope="col">Vendor / reference</th>
+                  <th scope="col">Amount</th>
+                  <th scope="col">Correction</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (expense of expenses(); track expense.id) {
+                  <tr>
+                    <td>{{ expense.expenseDate }}</td>
+                    <td>{{ categoryName(expense.categoryId) }}</td>
+                    <td>{{ expense.description }}</td>
+                    <td>{{ expense.vendorName || '—' }} · {{ expense.reference || '—' }}</td>
+                    <td>{{ expense.amount }} {{ expense.currency }}</td>
+                    <td>{{ expense.reversalOfExpenseId ? 'Reversal' : 'Posted' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="alert alert-info" role="status">No property expenses have been posted.</p>
+        }
+        @if (
+          hasPermission('finance.expenses.manage') &&
+          expenses().some((expense) => !expense.reversalOfExpenseId)
+        ) {
+          <form
+            class="card card-body mt-3"
+            [formGroup]="reverseExpenseForm"
+            (ngSubmit)="reverseExpense()"
+          >
+            <h3 class="h5">Reverse a posted expense</h3>
+            <div class="row g-2">
+              <div class="col-md-5">
+                <label class="form-label" for="expense-reversal-target">Expense</label>
+                <select
+                  id="expense-reversal-target"
+                  class="form-select"
+                  formControlName="expenseId"
+                  required
+                >
+                  <option value="">Select an unreversed expense</option>
+                  @for (expense of expenses(); track expense.id) {
+                    @if (!expense.reversalOfExpenseId) {
+                      <option [value]="expense.id">
+                        {{ expense.description }} · {{ expense.amount }} {{ expense.currency }}
+                      </option>
+                    }
+                  }
+                </select>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label" for="expense-reversal-reason">Reason</label>
+                <input
+                  id="expense-reversal-reason"
+                  class="form-control"
+                  formControlName="reason"
+                  required
+                />
+              </div>
+              <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-outline-danger" type="submit" [disabled]="saving()">
+                  Reverse
+                </button>
+              </div>
+            </div>
+          </form>
+        }
+      </section>
+    }
+
+    @if (activeTab() === 'reports') {
+      <section aria-labelledby="finance-report-heading">
+        <h2 id="finance-report-heading" class="h4">Financial report</h2>
+        <form
+          class="row g-2 align-items-end mb-4"
+          [formGroup]="reportForm"
+          (ngSubmit)="loadReport()"
+        >
+          <div class="col-sm-4 col-lg-3">
+            <label class="form-label" for="report-from">From</label>
+            <input
+              id="report-from"
+              class="form-control"
+              type="date"
+              formControlName="fromDate"
+              required
+            />
+          </div>
+          <div class="col-sm-4 col-lg-3">
+            <label class="form-label" for="report-through">Through</label>
+            <input
+              id="report-through"
+              class="form-control"
+              type="date"
+              formControlName="throughDate"
+              required
+            />
+          </div>
+          <div class="col-sm-4 col-lg-3">
+            <button class="btn btn-primary" type="submit" [disabled]="reportLoading()">
+              {{ reportLoading() ? 'Loading…' : 'Run report' }}
+            </button>
+          </div>
+        </form>
+        @if (reportRows().length) {
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+              <caption>
+                Financial totals for selected property-local dates, separated by currency
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Currency</th>
+                  <th scope="col">Room charges</th>
+                  <th scope="col">Services</th>
+                  <th scope="col">Taxes</th>
+                  <th scope="col">Discounts</th>
+                  <th scope="col">Payments</th>
+                  <th scope="col">Refunds</th>
+                  <th scope="col">Debit adj.</th>
+                  <th scope="col">Credit adj.</th>
+                  <th scope="col">Receivable</th>
+                  <th scope="col">Expenses</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of reportRows(); track row.currency) {
+                  <tr>
+                    <th scope="row">{{ row.currency }}</th>
+                    <td>{{ row.roomCharges }}</td>
+                    <td>{{ row.additionalServices }}</td>
+                    <td>{{ row.taxes }}</td>
+                    <td>{{ row.discounts }}</td>
+                    <td>{{ row.payments }}</td>
+                    <td>{{ row.refunds }}</td>
+                    <td>{{ row.adjustmentsDebit }}</td>
+                    <td>{{ row.adjustmentsCredit }}</td>
+                    <td>
+                      <strong>{{ row.receivableBalance }}</strong>
+                    </td>
+                    <td>{{ row.propertyExpenses }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else if (!reportLoading()) {
+          <p class="text-secondary">Choose a date range and run the report.</p>
+        }
+      </section>
+    }
+  }
+</main>

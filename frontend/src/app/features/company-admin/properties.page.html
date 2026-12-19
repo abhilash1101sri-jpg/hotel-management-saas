@@ -1,0 +1,147 @@
+<section class="container-fluid company-page">
+  <p class="text-uppercase text-secondary fw-semibold small">Company workspace</p>
+  <h1 class="h2">Hotel properties</h1>
+  <p class="text-secondary">
+    Create and maintain your hotel properties, local time zones, and arrival times.
+  </p>
+
+  <form class="card card-body row g-3 mt-2 mb-4" [formGroup]="form" (ngSubmit)="save()">
+    <h2 class="h5 col-12 mb-0">{{ editingId() ? 'Edit property' : 'Add property' }}</h2>
+    @if (!editingId()) {
+      <div class="col-md-6">
+        <label class="form-label" for="slug">Property slug</label>
+        <input id="slug" class="form-control" formControlName="slug" maxlength="63" required />
+      </div>
+    }
+    <div class="col-md-6">
+      <label class="form-label" for="name">Property name</label>
+      <input id="name" class="form-control" formControlName="name" maxlength="250" required />
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="timezone">IANA time zone</label>
+      <input
+        id="timezone"
+        class="form-control"
+        formControlName="timezone"
+        placeholder="America/New_York"
+        required
+      />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="currency">Currency</label>
+      <input id="currency" class="form-control" formControlName="currency" maxlength="3" required />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="check-in">Check-in time</label>
+      <input
+        id="check-in"
+        class="form-control"
+        type="time"
+        formControlName="checkInTime"
+        required
+      />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="check-out">Check-out time</label>
+      <input
+        id="check-out"
+        class="form-control"
+        type="time"
+        formControlName="checkOutTime"
+        required
+      />
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="address">Address</label>
+      <input id="address" class="form-control" formControlName="addressLine1" maxlength="250" />
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="city">City</label>
+      <input id="city" class="form-control" formControlName="city" />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="region">Region</label>
+      <input id="region" class="form-control" formControlName="region" />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="postal">Postal code</label>
+      <input id="postal" class="form-control" formControlName="postalCode" />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="country">Country code</label>
+      <input id="country" class="form-control" formControlName="countryCode" maxlength="2" />
+    </div>
+    @if (editingId()) {
+      <div class="col-md-4">
+        <label class="form-label" for="status">Property status</label>
+        <select id="status" class="form-select" formControlName="status">
+          <option value="active">Active</option>
+          <option value="disabled">Inactive</option>
+        </select>
+      </div>
+    }
+    <div class="col-12 d-flex gap-2">
+      <button class="btn btn-primary" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save property' }}
+      </button>
+      @if (editingId()) {
+        <button class="btn btn-outline-secondary" type="button" (click)="resetForm()">
+          Cancel edit
+        </button>
+      }
+    </div>
+  </form>
+
+  @if (loading()) {
+    <p aria-live="polite">Loading properties…</p>
+  }
+  @if (errorMessage()) {
+    <p class="alert alert-danger" role="alert">{{ errorMessage() }}</p>
+  }
+  @if (successMessage()) {
+    <p class="alert alert-success" role="status">{{ successMessage() }}</p>
+  }
+  @if (!loading() && properties().length === 0) {
+    <p class="text-secondary">No properties yet.</p>
+  }
+
+  @if (properties().length) {
+    <div class="table-responsive">
+      <table class="table table-striped table-hover align-middle">
+        <caption>
+          Properties in this company
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Slug</th>
+            <th scope="col">Time zone</th>
+            <th scope="col">Check-in / out</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (property of properties(); track property.id) {
+            <tr>
+              <td>{{ property.name }}</td>
+              <td>{{ property.slug }}</td>
+              <td>{{ property.timezone }}</td>
+              <td>{{ property.checkInTime }} / {{ property.checkOutTime }}</td>
+              <td>{{ property.status }}</td>
+              <td>
+                <button
+                  class="btn btn-sm btn-outline-primary"
+                  type="button"
+                  (click)="edit(property)"
+                >
+                  Edit
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

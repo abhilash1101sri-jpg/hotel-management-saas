@@ -1,0 +1,203 @@
+<section class="platform-dashboard container-fluid px-0">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Platform overview</p>
+      <h1>Platform dashboard</h1>
+      <p class="page-intro">Monitor your hotel network and manage tenant access from one place.</p>
+    </div>
+    <a class="btn btn-primary" routerLink="/super-admin/companies">Manage companies</a>
+  </header>
+
+  <section class="dashboard-section" aria-labelledby="platform-summary-title">
+    <div class="section-heading">
+      <div>
+        <h2 id="platform-summary-title">Platform at a glance</h2>
+        <p>Current totals across all tenants</p>
+      </div>
+      <a class="text-link" routerLink="/super-admin/reports">
+        View platform reports <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    @if (dashboardLoading()) {
+      <p class="alert alert-info" role="status">Loading platform statistics…</p>
+    } @else if (dashboardError()) {
+      <p class="alert alert-danger" role="alert">{{ dashboardError() }}</p>
+    } @else if (dashboard(); as stats) {
+      <div class="row g-3">
+        <div class="col-12 col-sm-6 col-xl">
+          <article class="stat-card">
+            <span class="stat-label">Tenants</span>
+            <strong class="stat-value">{{ stats.tenantsTotal }}</strong>
+            <span class="stat-detail">{{ stats.tenantsActive }} active</span>
+          </article>
+        </div>
+        <div class="col-12 col-sm-6 col-xl">
+          <article class="stat-card">
+            <span class="stat-label">Companies</span>
+            <strong class="stat-value">{{ stats.companiesTotal }}</strong>
+            <span class="stat-detail">{{ stats.companiesActive }} active</span>
+          </article>
+        </div>
+        <div class="col-12 col-sm-6 col-xl">
+          <article class="stat-card">
+            <span class="stat-label">Properties</span>
+            <strong class="stat-value">{{ stats.propertiesTotal }}</strong>
+            <span class="stat-detail">Across all tenants</span>
+          </article>
+        </div>
+        <div class="col-12 col-sm-6 col-xl">
+          <article class="stat-card">
+            <span class="stat-label">Bookings</span>
+            <strong class="stat-value">{{ stats.bookingsTotal }}</strong>
+            <span class="stat-detail">Across all tenants</span>
+          </article>
+        </div>
+        <div class="col-12 col-sm-6 col-xl">
+          <article class="stat-card stat-card-accent">
+            <span class="stat-label">Subscriptions</span>
+            <strong class="stat-value">{{ stats.subscriptionsActive }}</strong>
+            <span class="stat-detail">Trial, active, or past due</span>
+          </article>
+        </div>
+      </div>
+      <div class="tenant-health">
+        <div>
+          <span class="health-indicator" aria-hidden="true"></span>
+          <strong>{{ stats.tenantsActive }} active tenants</strong>
+        </div>
+        <span>{{ stats.tenantsSuspended }} suspended</span>
+        <a routerLink="/super-admin/companies">Review tenant accounts</a>
+      </div>
+    }
+  </section>
+
+  <details class="provision-panel">
+    <summary class="provision-summary">
+      <span class="provision-icon" aria-hidden="true">+</span>
+      <span class="provision-copy">
+        <strong>Create a tenant</strong>
+        <span>Provision a company workspace and its first owner account.</span>
+      </span>
+      <span class="provision-action">Open form <span aria-hidden="true">↓</span></span>
+    </summary>
+
+    <section class="provision-content" aria-labelledby="tenant-onboarding-title">
+      <header class="provision-heading">
+        <p class="eyebrow">Tenant onboarding</p>
+        <h2 id="tenant-onboarding-title">Set up a new company</h2>
+        <p>
+          The owner must change the temporary password at first sign-in. Share it through a secure
+          channel.
+        </p>
+      </header>
+
+      <form [formGroup]="provisionForm" (ngSubmit)="createTenant()">
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="tenant-slug">Tenant slug</label>
+            <input
+              class="form-control"
+              id="tenant-slug"
+              formControlName="tenantSlug"
+              autocomplete="off"
+              pattern="[a-z0-9][a-z0-9-]{1,61}[a-z0-9]"
+              required
+            />
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="owner-email">Owner email</label>
+            <input
+              class="form-control"
+              id="owner-email"
+              type="email"
+              formControlName="ownerEmail"
+              autocomplete="email"
+              maxlength="320"
+              required
+            />
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="owner-name">Owner name</label>
+            <input
+              class="form-control"
+              id="owner-name"
+              formControlName="ownerDisplayName"
+              autocomplete="name"
+              maxlength="200"
+              required
+            />
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="owner-temporary-password"> Temporary password </label>
+            <input
+              class="form-control"
+              id="owner-temporary-password"
+              type="password"
+              formControlName="temporaryPassword"
+              autocomplete="new-password"
+              minlength="12"
+              maxlength="1024"
+              required
+            />
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="legal-name">Company legal name</label>
+            <input
+              class="form-control"
+              id="legal-name"
+              formControlName="legalName"
+              maxlength="250"
+              required
+            />
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="display-name">Company display name</label>
+            <input
+              class="form-control"
+              id="display-name"
+              formControlName="displayName"
+              maxlength="250"
+              required
+            />
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" for="access-reason">Administrative access reason</label>
+            <textarea
+              class="form-control reason-field"
+              id="access-reason"
+              formControlName="reason"
+              minlength="8"
+              maxlength="500"
+              required
+            ></textarea>
+          </div>
+
+          <div class="col-12">
+            @if (errorMessage()) {
+              <p class="alert alert-danger mb-0" role="alert">{{ errorMessage() }}</p>
+            }
+            @if (createdTenant(); as tenant) {
+              <p class="alert alert-success mb-0" role="status">
+                Tenant {{ tenant.tenantSlug }} was created with an active owner membership. The
+                owner must change the temporary password at first sign-in.
+              </p>
+            }
+          </div>
+
+          <div class="col-12 d-flex justify-content-end">
+            <button class="btn btn-primary submit-button" type="submit" [disabled]="busy()">
+              {{ busy() ? 'Creating tenant…' : 'Create tenant' }}
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </details>
+</section>

@@ -1,0 +1,162 @@
+<section class="subscription-plans-page container-fluid py-2 py-lg-4">
+  <header class="page-header mb-4">
+    <p class="eyebrow mb-2">Platform workspace</p>
+    <h1 class="page-title mb-2">Subscription plans</h1>
+    <p class="intro mb-0">
+      Publish new plan versions to preserve existing subscription pricing history.
+    </p>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="alert alert-danger" role="alert">{{ errorMessage() }}</p>
+  }
+  @if (successMessage()) {
+    <p class="alert alert-success" role="status">{{ successMessage() }}</p>
+  }
+
+  <div class="row g-3">
+    <div class="col-12 col-xl-7">
+      <div class="card plan-list-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+            <h2 class="h5 mb-0">Plan catalog</h2>
+            <span class="small text-body-secondary">{{ total() }} versions</span>
+          </div>
+
+          @if (loading()) {
+            <p role="status">Loading subscription plans…</p>
+          } @else if (plans().length === 0) {
+            <div class="empty-state">
+              <p class="mb-0">No plans have been configured yet.</p>
+            </div>
+          } @else {
+            <div class="table-responsive">
+              <table class="table align-middle">
+                <caption class="caption-top">
+                  Versioned platform subscription plans
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Plan</th>
+                    <th scope="col">Price</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (plan of plans(); track plan.id) {
+                    <tr>
+                      <td>
+                        <span class="plan-name">{{ plan.name }}</span>
+                        <span class="d-block text-body-secondary small">
+                          {{ plan.code }} · v{{ plan.version }} · {{ plan.billingInterval }}
+                        </span>
+                      </td>
+                      <td>{{ plan.currency }} {{ plan.price }}</td>
+                      <td>
+                        <span
+                          class="badge"
+                          [class.text-bg-success]="plan.isActive"
+                          [class.text-bg-secondary]="!plan.isActive"
+                        >
+                          {{ plan.isActive ? 'Active' : 'Inactive' }}
+                        </span>
+                      </td>
+                      <td class="text-end">
+                        <button
+                          class="btn btn-sm"
+                          [class.btn-outline-danger]="plan.isActive"
+                          [class.btn-outline-success]="!plan.isActive"
+                          type="button"
+                          [disabled]="saving()"
+                          (click)="togglePlan(plan)"
+                        >
+                          {{ plan.isActive ? 'Deactivate' : 'Activate' }}
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+      <div class="card create-card">
+        <div class="card-body">
+          <h2 class="h5 mb-1">Create a plan version</h2>
+          <p class="form-intro">The previous active version is retained as inactive history.</p>
+          <form [formGroup]="planForm" (ngSubmit)="createVersion()">
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label class="form-label" for="plan-code">Plan code</label>
+                <input class="form-control" id="plan-code" formControlName="code" required />
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label" for="plan-name">Plan name</label>
+                <input class="form-control" id="plan-name" formControlName="name" required />
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="form-label" for="plan-currency">Currency</label>
+                <input
+                  class="form-control"
+                  id="plan-currency"
+                  formControlName="currency"
+                  maxlength="3"
+                  required
+                />
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="form-label" for="plan-price">Price</label>
+                <input
+                  class="form-control"
+                  id="plan-price"
+                  inputmode="decimal"
+                  formControlName="price"
+                  placeholder="0.00"
+                  required
+                />
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="billing-interval">Billing interval</label>
+                <select class="form-select" id="billing-interval" formControlName="billingInterval">
+                  <option value="monthly">Monthly</option>
+                  <option value="annual">Annual</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="feature-limits">Feature limits (JSON)</label>
+                <textarea
+                  class="form-control feature-limits"
+                  id="feature-limits"
+                  formControlName="featureLimits"
+                  spellcheck="false"
+                  required
+                ></textarea>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="plan-reason">Administrative access reason</label>
+                <textarea
+                  class="form-control reason-field"
+                  id="plan-reason"
+                  formControlName="reason"
+                  minlength="8"
+                  maxlength="500"
+                  required
+                ></textarea>
+              </div>
+              <div class="col-12">
+                <button class="btn btn-primary w-100" type="submit" [disabled]="saving()">
+                  {{ saving() ? 'Saving…' : 'Create plan version' }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

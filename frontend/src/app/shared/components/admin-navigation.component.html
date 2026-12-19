@@ -1,0 +1,87 @@
+<aside class="navigation" [attr.aria-label]="title() + ' menu'">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">H</span>
+    <span class="brand-copy">
+      <span class="brand-name">Hotel Management</span>
+      <span class="brand-caption">OPERATIONS PLATFORM</span>
+    </span>
+  </div>
+  <div class="navigation-heading">
+    <p class="workspace-label">Workspace</p>
+    <p class="workspace-title">{{ title() }}</p>
+  </div>
+  <nav [attr.aria-label]="title() + ' navigation'">
+    @for (item of items(); track item.route) {
+      <a
+        class="navigation-link"
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+      >
+        <span class="navigation-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            @switch (iconFor(item.route)) {
+              @case ('building') {
+                <path d="M4 21V5l8-2 8 2v16M3 21h18M8 8h1m6 0h1M8 12h1m6 0h1M10 21v-4h4v4" />
+              }
+              @case ('people') {
+                <path
+                  d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm11 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
+                />
+              }
+              @case ('calendar') {
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h7" />
+              }
+              @case ('inventory') {
+                <path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5M12 8v5" />
+              }
+              @case ('wallet') {
+                <rect x="3" y="5" width="18" height="15" rx="2" />
+                <path d="M3 9h18M16 14h2m-13-9 2-3h12l2 3" />
+              }
+              @case ('chart') {
+                <path d="M4 20V10m5 10V4m5 16v-7m5 7V7M2 20h20" />
+              }
+              @case ('globe') {
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+              }
+              @case ('clock') {
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              }
+              @case ('layers') {
+                <path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 5 9 5 9-5" />
+              }
+              @default {
+                <rect x="4" y="4" width="6" height="6" rx="1" />
+                <rect x="14" y="4" width="6" height="6" rx="1" />
+                <rect x="4" y="14" width="6" height="6" rx="1" />
+                <rect x="14" y="14" width="6" height="6" rx="1" />
+              }
+            }
+          </svg>
+        </span>
+        {{ item.label }}
+      </a>
+    }
+  </nav>
+  <div class="navigation-footer">
+    @if (logoutError()) {
+      <p class="logout-error" role="alert">{{ logoutError() }}</p>
+    }
+    <button class="logout-button" type="button" (click)="logout()" [disabled]="loggingOut()">
+      <span class="logout-icon" aria-hidden="true"></span>
+      {{ loggingOut() ? 'Signing out…' : 'Sign out' }}
+    </button>
+  </div>
+</aside>

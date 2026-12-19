@@ -1,0 +1,56 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+      - feature/*
+      - release/*
+  paths:
+    include:
+      - frontend/**
+      - azure-pipelines/angular-ci.yml
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: UseNode@1
+    inputs:
+      version: 22.12.0
+    displayName: Use Node.js 22.12.0
+
+  - script: npm install --global npm@11.21.3
+    displayName: Use npm 11.21.3
+
+  - script: npm ci
+    workingDirectory: frontend
+    displayName: Install locked frontend dependencies
+
+  - script: npm run lint
+    workingDirectory: frontend
+    displayName: Lint frontend
+
+  - script: npm test -- --watch=false --reporters=junit --output-file="$(Common.TestResultsDirectory)/angular-junit.xml"
+    workingDirectory: frontend
+    displayName: Run frontend unit tests
+
+  - task: PublishTestResults@2
+    displayName: Publish frontend test results
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: JUnit
+      searchFolder: $(Common.TestResultsDirectory)
+      testResultsFiles: angular-junit.xml
+      failTaskOnFailedTests: true
+      testRunTitle: Angular unit tests
+
+  - script: npm run build
+    workingDirectory: frontend
+    displayName: Build production frontend
+
+  - task: PublishPipelineArtifact@1
+    displayName: Publish frontend production artifact
+    inputs:
+      targetPath: frontend/dist/hotel-management-frontend/browser
+      artifact: angular-production
+      publishLocation: pipeline

@@ -1,0 +1,24 @@
+.reports-page {
+  max-width: 1440px;
+}
+
+.eyebrow {
+  color: var(--bs-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.report-card {
+  border-color: var(--bs-border-color);
+  box-shadow: 0 0.25rem 1rem rgb(20 35 55 / 5%);
+}
+
+.report-card .card-header {
+  background: var(--bs-body-bg);
+}
+
+.report-card th {
+  text-transform: capitalize;
+}
