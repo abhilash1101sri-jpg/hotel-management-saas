@@ -103,7 +103,14 @@ function readCsrfCookie(): string | undefined {
 function toApiError(error: unknown): ApiError {
   if (error instanceof HttpErrorResponse) {
     const payload: unknown = error.error;
-    const message = getMessage(payload) ?? getDetail(payload) ?? error.message;
+    const message =
+      getMessage(payload) ??
+      getDetail(payload) ??
+      (error.status === 0
+        ? 'Unable to connect to the server. Check your connection and try again.'
+        : error.status >= 500
+          ? 'The server encountered an unexpected error. Please try again later.'
+          : error.statusText || `The request failed (${error.status}).`);
     const code = getCode(payload);
 
     return {

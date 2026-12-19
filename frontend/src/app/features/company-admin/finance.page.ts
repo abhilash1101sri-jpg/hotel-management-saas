@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -665,15 +664,14 @@ export class FinancePage implements OnInit {
   }
 
   private describeError(error: unknown): string {
-    if (error instanceof HttpErrorResponse) {
-      const body: unknown = error.error;
-      if (typeof body === 'object' && body !== null && 'detail' in body) {
-        const detail = body.detail;
-        if (typeof detail === 'string') {
-          return detail;
-        }
-      }
-      return error.message || 'The request could not be completed.';
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'message' in error &&
+      typeof error.message === 'string' &&
+      error.message.length > 0
+    ) {
+      return error.message;
     }
     return 'The request could not be completed.';
   }

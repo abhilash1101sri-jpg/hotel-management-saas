@@ -379,7 +379,7 @@ class FinanceService:
         )
         if booking_id is not None:
             base_statement = base_statement.where(GuestLedgerEntry.booking_id == booking_id)
-        prior_entries = list(await self._session.scalars(base_statement.with_for_update()))
+        prior_entries = list(await self._session.scalars(base_statement))
         undiscounted = sum(
             (
                 entry.amount
@@ -513,7 +513,6 @@ class FinanceService:
                 GuestLedgerEntry.tenant_id == self._tenant_id,
                 GuestLedgerEntry.id == entry_id,
             )
-            .with_for_update()
         )
         if original is None:
             raise FinanceNotFound
@@ -894,7 +893,7 @@ class FinanceService:
             await self._session.scalars(
                 statement.order_by(
                     GuestLedgerEntry.occurred_at, GuestLedgerEntry.id
-                ).with_for_update()
+                )
             )
         )
         if not entries:

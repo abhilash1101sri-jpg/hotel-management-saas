@@ -52,6 +52,27 @@ describe('apiErrorInterceptor', () => {
     expect(responseError).not.toBeInstanceOf(HttpErrorResponse);
   });
 
+  it('uses a user-safe message for an internal server error without a response message', () => {
+    let responseError: unknown;
+
+    TestBed.inject(HttpClient)
+      .get('/api/properties')
+      .subscribe({
+        error: (error: unknown) => {
+          responseError = error;
+        },
+      });
+
+    httpTestingController
+      .expectOne('/api/properties')
+      .flush(null, { status: 500, statusText: 'Internal Server Error' });
+
+    expect(responseError).toEqual({
+      status: 500,
+      message: 'The server encountered an unexpected error. Please try again later.',
+    });
+  });
+
   it('sends the readable CSRF cookie in a header for same-origin mutations', () => {
     document.cookie = 'hotel_csrf=csrf-test-token';
 
